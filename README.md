@@ -1,0 +1,126 @@
+# 0b-board
+
+A two-key binary keyboard. Type one bit at a time on a **1** key and a **0** key. After the eighth bit, the matching ASCII character is sent to the computer as a normal USB keypress.
+
+Built as a thank-you gift for my university lecturers. I'm making 10 units, each one personalised for a lecturer.
+
+> **Status:** 🟡 Planning / design. No hardware has been ordered yet.
+
+---
+
+## How it works
+
+1. Press **1** or **0** to enter a bit (MSB first).
+2. The OLED shows the bits entered so far, plus a live preview of the character they'll produce.
+3. On the 8th bit, the byte is sent over USB HID as a keystroke, e.g. `01100001` → `a`.
+4. The RGB LED under each key gives feedback: a flash when a bit is registered, and a different colour when a character is sent.
+5. Hold both keys to clear the current byte and start again.
+
+It shows up as a standard USB keyboard, so it needs no drivers.
+
+## Hardware
+
+| Part | Choice | Notes |
+|---|---|---|
+| MCU | Raspberry Pi Pico 2 (RP2350) | Same footprint as the Pico 1 (RP2040), so either works. Soldered flat on its castellated pads, on the underside of the PCB |
+| Display | 0.91" 128×32 SSD1306 OLED, I2C, white | Check the module's pin order before finalising the footprint (GND, VCC, SCL, SDA on the MakerFocus module) |
+| Switches | 2× MX-style switches | In hot-swap sockets |
+| Sockets | 2× Kailh MX hot-swap sockets | |
+| Key lighting | 2× SK6812MINI-E (reverse-mount RGB) | Shines up through the PCB into the switch's LED window |
+| Level shifter | 74AHCT1G125 | Shifts the 3.3 V data signal up to 5 V for the LEDs |
+| Keycaps | 2× shine-through "1" / "0" (or translucent blanks) | |
+| PCB | Custom, designed in KiCad | Matte black with ENIG finish. Forms the top face of the device |
+
+### Pin map
+
+| Function | Pico pin | GPIO | Notes |
+|---|---|---|---|
+| OLED SDA | 6 | GP4 | I2C0 |
+| OLED SCL | 7 | GP5 | I2C0 |
+| OLED VCC | 36 | 3V3 | |
+| Key "1" | 19 | GP14 | Switch to GND, internal pull-up |
+| Key "0" | 20 | GP15 | Switch to GND, internal pull-up |
+| LED data | 21 | GP16 | → 74AHCT1G125 → 330 Ω → LED "1" DIN → DOUT → LED "0" DIN |
+| LED + shifter power | 40 | VBUS (5 V) | |
+| Ground | 3, 8, 13, 18, 23, 28, 33, 38 | GND | |
+
+### Schematic notes
+
+- 100 nF decoupling capacitor at each LED and at the level shifter, plus a 10 µF bulk capacitor on the 5 V rail.
+- Keys are wired to GND with pull-ups. This avoids RP2350 erratum E9, which affects internal pull-downs.
+- Two LEDs draw under 120 mA even at full white, well within what VBUS can supply.
+- The USB port sits at the board edge.
+
+## Enclosure
+
+A sandwich build:
+
+```
+  [ keycaps ]
+  [ PCB (top face): switches, OLED ]
+  [ standoffs ]
+  [ anodised aluminium base plate, laser cut + engraved ]
+  [ silicone feet ]
+```
+
+The PCB is identical for every unit. Each base plate is laser-engraved for its lecturer.
+
+## Personalisation
+
+Each unit is personalised without changing the PCB:
+
+- **Base plate engraving:** the lecturer's name, a thank-you line, and the same message in binary.
+- **OLED boot screen:** shows the lecturer's name. Set per unit at build time.
+- **LED colour scheme:** a different scheme for each unit.
+- **Easter egg:** typing the lecturer's initials in binary triggers a hidden message or animation.
+
+## Firmware
+
+Written in **C with the Raspberry Pi Pico SDK**. It's the platform I was taught C on, so it fits the gift.
+
+- USB HID keyboard via TinyUSB (based on `dev_hid_composite` from pico-examples)
+- SSD1306 driver over `hardware/i2c`
+- SK6812 LEDs driven through PIO (based on the `ws2812` example)
+- Debounced key handling
+- Per-unit settings (owner name, LED colours) passed as CMake options
+
+Build (planned):
+
+```bash
+mkdir build && cd build
+cmake .. -DPICO_BOARD=pico2 -DOWNER="Dr Example"
+make
+```
+
+Then hold BOOTSEL, plug in the Pico, and copy `0b-board.uf2` to the drive that appears.
+
+## Repository layout (planned)
+
+```
+0b-board/
+├── firmware/     # Pico SDK C project
+├── hardware/     # KiCad schematic + PCB, gerbers, BOM
+├── enclosure/    # Base plate DXF/STEP, engraving artwork
+├── docs/         # Photos, build notes
+└── README.md
+```
+
+## Roadmap
+
+- [x] Concept and design decisions
+- [ ] Schematic (KiCad)
+- [ ] PCB layout
+- [ ] Prototype run (5 boards): check footprints, LED alignment, keycap shine-through, OLED fit
+- [ ] Firmware: keys + HID → OLED → LEDs → personalisation
+- [ ] Base plate design, quotes for cutting, anodising and engraving
+- [ ] Final run (10–15 boards)
+- [ ] Assemble, flash and personalise 10 units
+- [ ] Gift them 🎁
+
+## Credits
+
+Inspired by Ryan Wise's [Binary Keyboard](https://ryanwise.me/projects/binary-keyboard/) ([GitHub](https://github.com/leobeosab/binarykeyboard)). This is a ground-up redesign with a Pico on the board itself, hot-swap RGB keys, an aluminium enclosure and per-unit personalisation.
+
+## License
+
+TBD
