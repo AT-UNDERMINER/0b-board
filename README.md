@@ -15,8 +15,10 @@ Built as a thank-you gift for my university lecturers. I'm making 10 units, each
 3. On the 8th bit, the byte is sent over USB HID as a keystroke, e.g. `01100001` → `a`.
 4. The RGB LED under each key gives feedback: a flash when a bit is registered, and a different colour when a character is sent.
 5. Hold both keys to clear the current byte and start again.
+6. A half-typed byte clears itself after 15 seconds with no key presses (`BYTE_TIMEOUT_MS` in the firmware).
+7. After twice that time with no key presses (30 seconds), the OLED dims to protect it from burn-in. The next key press wakes it.
 
-It shows up as a standard USB keyboard, so it needs no drivers.
+It shows up as a standard USB keyboard, so it needs no drivers. Keystrokes assume the computer uses a **US keyboard layout**. On other layouts, letters and numbers still work, but a few symbols (such as `@ " # \ |`) come out as different characters.
 
 ## Hardware
 
@@ -73,7 +75,6 @@ Each unit is personalised without changing the PCB:
 - **Base plate engraving:** the lecturer's name, a thank-you line, and the same message in binary.
 - **OLED boot screen:** shows the lecturer's name. Set per unit at build time.
 - **LED colour scheme:** a different scheme for each unit.
-- **Easter egg:** typing the lecturer's initials in binary triggers a hidden message or animation.
 
 ## Firmware
 
