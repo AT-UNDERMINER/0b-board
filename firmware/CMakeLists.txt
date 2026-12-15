@@ -27,26 +27,57 @@ project(0b-board C CXX ASM)
 
 pico_sdk_init()
 
-# Per-unit personalisation: cmake -DOWNER="Dr Example" ..
-set(OWNER "0b-board" CACHE STRING "Name shown on the boot screen")
+# Name the computer shows for the keyboard, unless a unit in units.csv sets its own
+set(DEFAULT_USB_NAME "0b-board" CACHE STRING "Default USB product name")
 
-add_executable(0b-board main.c)
+# One firmware image per board listed in units.csv: build/0b-board-<id>.uf2
+function(add_unit id owner usb_name)
+    set(target 0b-board-${id})
+    add_executable(${target} main.c keymap.c usb_descriptors.c)
 
-pico_set_program_name(0b-board "0b-board")
-pico_set_program_version(0b-board "0.1")
+    pico_set_program_name(${target} "0b-board")
+    pico_set_program_description(${target} "Binary keyboard for ${owner}")
+    pico_set_program_version(${target} "0.1")
 
-target_compile_definitions(0b-board PRIVATE OWNER_NAME="${OWNER}")
+    target_compile_definitions(${target} PRIVATE
+            OWNER_NAME="${owner}"
+            USB_PRODUCT_NAME="${usb_name}")
 
-# USB is reserved for the HID keyboard, so debug printf goes to UART0 (GP0)
-pico_enable_stdio_uart(0b-board 1)
-pico_enable_stdio_usb(0b-board 0)
+    # USB is used by the keyboard, so debug printf goes to UART0 (GP0)
+    pico_enable_stdio_uart(${target} 1)
+    pico_enable_stdio_usb(${target} 0)
 
-target_include_directories(0b-board PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+    target_link_libraries(${target}
+            pico_stdlib
+            pico_unique_id
+            hardware_i2c
+            hardware_pio
+            tinyusb_device)
 
-target_link_libraries(0b-board
-        pico_stdlib
-        hardware_i2c
-        hardware_pio
-        )
+    pico_add_extra_outputs(${target})
+endfunction()
 
-pico_add_extra_outputs(0b-board)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/units.csv)
+file(STRINGS ${CMAKE_CURRENT_LIST_DIR}/units.csv unit_lines)
+foreach(line IN LISTS unit_lines)
+    string(STRIP "${line}" line)
+    if(line STREQUAL "" OR line MATCHES "^#")
+        continue()
+    endif()
+    string(REPLACE "," ";" fields "${line}")
+    list(APPEND fields "" "")  # so a blank usb_name still gives three fields
+    list(GET fields 0 id)
+    list(GET fields 1 owner)
+    list(GET fields 2 usb_name)
+    string(STRIP "${id}" id)
+    string(STRIP "${owner}" owner)
+    string(STRIP "${usb_name}" usb_name)
+    if(NOT id MATCHES "^[A-Za-z0-9_-]+$" OR owner STREQUAL "")
+        message(FATAL_ERROR "units.csv: bad line '${line}' (need id,owner[,usb_name])")
+    endif()
+    if(usb_name STREQUAL "")
+        set(usb_name "${DEFAULT_USB_NAME}")
+    endif()
+    add_unit(${id} "${owner}" "${usb_name}")
+endforeach()

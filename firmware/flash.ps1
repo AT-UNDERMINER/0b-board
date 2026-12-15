@@ -1,0 +1,31 @@
+# Flash each board in units.csv, one after another.
+#   .\flash.ps1               all units, in file order
+#   .\flash.ps1 smith jones   only these ids
+# For each unit: hold BOOTSEL, plug the board in, and the right UF2 is copied
+# to the RPI-RP2 drive. Unplug it when told, then plug in the next.
+param([string[]]$Only)
+
+$units = Get-Content "$PSScriptRoot\units.csv" |
+    Where-Object { $_.Trim() -and -not $_.TrimStart().StartsWith('#') } |
+    ForEach-Object {
+        $f = $_.Split(',')
+        [pscustomobject]@{ Id = $f[0].Trim(); Owner = $f[1].Trim() }
+    }
+if ($Only) { $units = $units | Where-Object { $Only -contains $_.Id } }
+
+function Get-PicoDrive {
+    Get-CimInstance Win32_LogicalDisk -Filter "VolumeName='RPI-RP2'" | Select-Object -First 1
+}
+
+foreach ($u in $units) {
+    $uf2 = Join-Path $PSScriptRoot "build\0b-board-$($u.Id).uf2"
+    if (-not (Test-Path $uf2)) { throw "Missing $uf2. Build the firmware first." }
+
+    Write-Host "`nNext: $($u.Owner) [$($u.Id)]. Hold BOOTSEL and plug the board in..."
+    while (-not ($drive = Get-PicoDrive)) { Start-Sleep -Milliseconds 500 }
+
+    Copy-Item $uf2 "$($drive.DeviceID)\"
+    Write-Host "Flashed $($u.Owner). Unplug the board."
+    while (Get-PicoDrive) { Start-Sleep -Milliseconds 500 }
+}
+Write-Host "`nDone."

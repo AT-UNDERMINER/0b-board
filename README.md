@@ -86,21 +86,33 @@ Each unit is personalised without changing the PCB:
 
 Written in **C with the Raspberry Pi Pico SDK**. It's the platform I was taught C on, so it fits the gift.
 
-- USB HID keyboard via TinyUSB (based on `dev_hid_composite` from pico-examples)
-- SSD1306 driver over `hardware/i2c`
-- SK6812 LEDs driven through PIO (based on the `ws2812` example)
-- Debounced key handling
-- Per-unit settings (owner name, LED colours) passed as CMake options
+- [x] Debounced keys, bit entry, both-keys clear, byte timeout
+- [x] USB boot keyboard via TinyUSB, with the [keymap](docs/keymap.md), waiting modifiers and Caps Lock correction
+- [x] One firmware image per unit from `units.csv`
+- [ ] SSD1306 OLED over `hardware/i2c`: bits, preview, boot screen, dimming
+- [ ] SK6812 LEDs through PIO, with a colour scheme per unit
 
-Build from `firmware/` (or open that folder with the Raspberry Pi Pico VS Code extension):
+Timings are `#define`s at the top of [firmware/main.c](firmware/main.c): `BYTE_TIMEOUT_MS`, `CLEAR_HOLD_MS` and `DEBOUNCE_MS`. Debug output goes to UART0 (GP0, 115200 baud), because USB is used by the keyboard.
+
+### Per-unit builds
+
+Each board is a line in [firmware/units.csv](firmware/units.csv): an id, the owner's name for the boot screen, and optionally the name the computer shows for the keyboard (default `0b-board`, set by `DEFAULT_USB_NAME` in `CMakeLists.txt`). One build makes a UF2 for every line:
 
 ```bash
 cd firmware
-cmake -B build -G Ninja -DOWNER="Dr Example"
-cmake --build build
+cmake -B build -G Ninja
+cmake --build build      # build/0b-board-<id>.uf2 for each unit
 ```
 
-Then hold BOOTSEL, plug in the Pico, and copy `0b-board.uf2` to the drive that appears.
+The Raspberry Pi Pico VS Code extension works too: open `firmware/` and build all targets.
+
+### Flashing
+
+Run `.\flash.ps1` from `firmware/` in PowerShell. It goes through `units.csv` in order and names the next unit. Hold BOOTSEL, plug that board in, and the script copies the right UF2 onto it. Unplug, label the board, repeat. `.\flash.ps1 smith` flashes just one unit.
+
+### Keymap check
+
+`sh firmware/test/run.sh` compiles the keymap on your PC and checks it against [docs/keymap.csv](docs/keymap.csv), the same file used for the base plate table. It needs a host `gcc` (e.g. Strawberry Perl's, or MSYS2).
 
 ## Repository layout
 

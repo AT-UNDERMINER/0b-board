@@ -1,0 +1,7 @@
+# One line per board. Each line builds build/0b-board-<id>.uf2.
+#   id:       short name used in the file name (letters, digits, - or _)
+#   owner:    name on the boot screen
+#   usb_name: name the computer shows for the keyboard (blank = 0b-board)
+# Don't use commas inside a field.
+# id,owner,usb_name
+dev,Dev Board,
