@@ -14,11 +14,17 @@ Built as a thank-you gift for my university lecturers. I'm making 10 units, each
 2. The OLED shows the bits entered so far, plus a live preview of the character they'll produce.
 3. On the 8th bit, the byte is sent over USB HID as a keystroke, e.g. `01100001` → `a`.
 4. The RGB LED under each key gives feedback: a flash when a bit is registered, and a different colour when a character is sent.
-5. Hold both keys to clear the current byte and start again.
+5. Hold both keys to clear the current byte (and any waiting modifiers) and start again.
 6. A half-typed byte clears itself after 15 seconds with no key presses (`BYTE_TIMEOUT_MS` in the firmware).
 7. After twice that time with no key presses (30 seconds), the OLED dims to protect it from burn-in. The next key press wakes it.
 
 It shows up as a standard USB keyboard, so it needs no drivers. Keystrokes assume the computer uses a **US keyboard layout**. On other layouts, letters and numbers still work, but a few symbols (such as `@ " # \ |`) come out as different characters.
+
+## Keymap
+
+Values starting with `0` (0–127) are real ASCII. Values starting with `1` (128–255) are special keys: modifiers (Ctrl, Shift, Alt, Win), arrows, Home/End/Page Up/Page Down and F1–F12. ASCII control codes do what ASCII says: `00001101` is Enter, `00001000` is Backspace, and `00000011` (Ctrl+C) copies.
+
+The full table is in [docs/keymap.md](docs/keymap.md). [docs/keymap.csv](docs/keymap.csv) has all 256 values and is the source for the lookup table engraved on the base plate.
 
 ## Hardware
 
@@ -66,7 +72,7 @@ A sandwich build:
   [ silicone feet ]
 ```
 
-The PCB is identical for every unit. Each base plate is laser-engraved for its lecturer.
+The PCB is identical for every unit. Each base plate is laser-engraved for its lecturer, and carries a binary lookup table generated from [docs/keymap.csv](docs/keymap.csv).
 
 ## Personalisation
 
@@ -103,7 +109,7 @@ Then hold BOOTSEL, plug in the Pico, and copy `0b-board.uf2` to the drive that a
 ├── firmware/     # Pico SDK C project
 ├── hardware/     # KiCad schematic + PCB
 ├── enclosure/    # (planned) Base plate DXF/STEP, engraving artwork
-├── docs/         # (planned) Photos, build notes
+├── docs/         # Keymap (and later photos, build notes)
 └── README.md
 ```
 
@@ -122,6 +128,8 @@ Then hold BOOTSEL, plug in the Pico, and copy `0b-board.uf2` to the drive that a
 ## Credits
 
 Inspired by Ryan Wise's [Binary Keyboard](https://ryanwise.me/projects/binary-keyboard/) ([GitHub](https://github.com/leobeosab/binarykeyboard)). This is a ground-up redesign with a Pico on the board itself, hot-swap RGB keys, an aluminium enclosure and per-unit personalisation.
+
+The idea of control codes and buffered modifiers comes from Aidan Glickman's [binary-keyboard](https://github.com/AidanGlickman/binary-keyboard). The keymap and firmware here are our own.
 
 ## License
 
