@@ -1,2 +1,5 @@
 build
 !.vscode/*
+
+# Real unit list (lecturer names) stays local; see units.example.csv
+units.csv

@@ -10,7 +10,7 @@
 #define DEBOUNCE_MS      10     // a key must be stable this long to count
 
 #ifndef OWNER_NAME
-#define OWNER_NAME "0b-board"  // set per unit in units.csv
+#define OWNER_NAME "0b-board"  // set per unit in units.csv (see units.example.csv)
 #endif
 
 // ---- Pin map: keep in sync with README.md and the schematic ----

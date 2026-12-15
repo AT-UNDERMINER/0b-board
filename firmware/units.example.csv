@@ -1,3 +1,5 @@
+# Example unit list. Copy to units.csv (not committed) and add the real boards;
+# the build and flash.ps1 use units.csv when it exists, otherwise this file.
 # One line per board. Each line builds build/0b-board-<id>.uf2.
 #   id:       short name used in the file name (letters, digits, - or _)
 #   owner:    name on the boot screen

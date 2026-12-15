@@ -88,7 +88,7 @@ Written in **C with the Raspberry Pi Pico SDK**. It's the platform I was taught 
 
 - [x] Debounced keys, bit entry, both-keys clear, byte timeout
 - [x] USB boot keyboard via TinyUSB, with the [keymap](docs/keymap.md), waiting modifiers and Caps Lock correction
-- [x] One firmware image per unit from `units.csv`
+- [x] One firmware image per unit from a local `units.csv`
 - [ ] SSD1306 OLED over `hardware/i2c`: bits, preview, boot screen, dimming
 - [ ] SK6812 LEDs through PIO, with a colour scheme per unit
 
@@ -96,7 +96,9 @@ Timings are `#define`s at the top of [firmware/main.c](firmware/main.c): `BYTE_T
 
 ### Per-unit builds
 
-Each board is a line in [firmware/units.csv](firmware/units.csv): an id, the owner's name for the boot screen, and optionally the name the computer shows for the keyboard (default `0b-board`, set by `DEFAULT_USB_NAME` in `CMakeLists.txt`). One build makes a UF2 for every line:
+Each board is a line in a unit list: an id, the owner's name for the boot screen, and optionally the name the computer shows for the keyboard (default `0b-board`, set by `DEFAULT_USB_NAME` in `CMakeLists.txt`).
+
+The repo only has [firmware/units.example.csv](firmware/units.example.csv). Copy it to `firmware/units.csv` and put the real boards there. `units.csv` is git-ignored, so names never get committed. The build and the flash script use `units.csv` when it exists, otherwise the example. After creating or editing `units.csv`, re-run the CMake configure step. One build makes a UF2 for every line:
 
 ```bash
 cd firmware
@@ -105,6 +107,14 @@ cmake --build build      # build/0b-board-<id>.uf2 for each unit
 ```
 
 The Raspberry Pi Pico VS Code extension works too: open `firmware/` and build all targets.
+
+### USB IDs
+
+The keyboard uses TinyUSB's test IDs (`0xCafe:0x0b0b`) until Raspberry Pi allocates a product ID under their vendor ID `0x2E8A` (apply through the form linked from [raspberrypi/usb-pid](https://github.com/raspberrypi/usb-pid)). Then set `USB_VID` and `USB_PID` at the top of `firmware/CMakeLists.txt`, or pass them when configuring:
+
+```bash
+cmake -B build -G Ninja -DUSB_VID=0x2E8A -DUSB_PID=0x1xxx
+```
 
 ### Flashing
 

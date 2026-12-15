@@ -8,11 +8,13 @@
 #endif
 #define USB_MANUFACTURER "0b-board"
 
-// 0xCafe is TinyUSB's test vendor ID, fine for a handful of personal devices.
-// For a proper ID, Raspberry Pi gives free PIDs under their VID (0x2E8A):
-// https://github.com/raspberrypi/usb-pid
+// USB IDs are set in CMakeLists.txt (USB_VID / USB_PID)
+#ifndef USB_VID
 #define USB_VID 0xCafe
+#endif
+#ifndef USB_PID
 #define USB_PID 0x0b0b
+#endif
 
 static const tusb_desc_device_t desc_device = {
     .bLength            = sizeof(tusb_desc_device_t),

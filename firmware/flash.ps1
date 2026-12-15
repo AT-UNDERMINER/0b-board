@@ -5,7 +5,10 @@
 # to the RPI-RP2 drive. Unplug it when told, then plug in the next.
 param([string[]]$Only)
 
-$units = Get-Content "$PSScriptRoot\units.csv" |
+$list = Join-Path $PSScriptRoot 'units.csv'
+if (-not (Test-Path $list)) { $list = Join-Path $PSScriptRoot 'units.example.csv' }
+Write-Host "Using $list"
+$units = Get-Content $list |
     Where-Object { $_.Trim() -and -not $_.TrimStart().StartsWith('#') } |
     ForEach-Object {
         $f = $_.Split(',')
