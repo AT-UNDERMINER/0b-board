@@ -108,14 +108,6 @@ cmake --build build      # build/0b-board-<id>.uf2 for each unit
 
 The Raspberry Pi Pico VS Code extension works too: open `firmware/` and build all targets.
 
-### USB IDs
-
-The keyboard uses TinyUSB's test IDs (`0xCafe:0x0b0b`) until Raspberry Pi allocates a product ID under their vendor ID `0x2E8A` (apply through the form linked from [raspberrypi/usb-pid](https://github.com/raspberrypi/usb-pid)). Then set `USB_VID` and `USB_PID` at the top of `firmware/CMakeLists.txt`, or pass them when configuring:
-
-```bash
-cmake -B build -G Ninja -DUSB_VID=0x2E8A -DUSB_PID=0x1xxx
-```
-
 ### Flashing
 
 Run `.\flash.ps1` from `firmware/` in PowerShell. It goes through `units.csv` in order and names the next unit. Hold BOOTSEL, plug that board in, and the script copies the right UF2 onto it. Unplug, label the board, repeat. `.\flash.ps1 smith` flashes just one unit.

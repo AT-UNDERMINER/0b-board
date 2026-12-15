@@ -30,12 +30,6 @@ pico_sdk_init()
 # Name the computer shows for the keyboard, unless a unit in units.csv sets its own
 set(DEFAULT_USB_NAME "0b-board" CACHE STRING "Default USB product name")
 
-# USB IDs. 0xCafe is TinyUSB's test vendor ID. Once Raspberry Pi allocates a
-# product ID (https://github.com/raspberrypi/usb-pid), set USB_VID to 0x2E8A
-# and USB_PID to the allocated value.
-set(USB_VID "0xCafe" CACHE STRING "USB vendor ID")
-set(USB_PID "0x0b0b" CACHE STRING "USB product ID")
-
 # Real unit list stays local (units.csv is git-ignored); fall back to the example
 if(EXISTS ${CMAKE_CURRENT_LIST_DIR}/units.csv)
     set(UNITS_FILE ${CMAKE_CURRENT_LIST_DIR}/units.csv)
@@ -55,9 +49,7 @@ function(add_unit id owner usb_name)
 
     target_compile_definitions(${target} PRIVATE
             OWNER_NAME="${owner}"
-            USB_PRODUCT_NAME="${usb_name}"
-            USB_VID=${USB_VID}
-            USB_PID=${USB_PID})
+            USB_PRODUCT_NAME="${usb_name}")
 
     # USB is used by the keyboard, so debug printf goes to UART0 (GP0)
     pico_enable_stdio_uart(${target} 1)

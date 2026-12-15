@@ -8,13 +8,9 @@
 #endif
 #define USB_MANUFACTURER "0b-board"
 
-// USB IDs are set in CMakeLists.txt (USB_VID / USB_PID)
-#ifndef USB_VID
+// TinyUSB's test vendor ID
 #define USB_VID 0xCafe
-#endif
-#ifndef USB_PID
 #define USB_PID 0x0b0b
-#endif
 
 static const tusb_desc_device_t desc_device = {
     .bLength            = sizeof(tusb_desc_device_t),
