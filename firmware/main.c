@@ -1,13 +1,36 @@
 #include <stdio.h>
+#include <string.h>
 #include "pico/stdlib.h"
 #include "hardware/i2c.h"
 #include "tusb.h"
 #include "keymap.h"
+#include "leds.h"
+#include "ssd1306.h"
 
 // ---- Settings ----
-#define BYTE_TIMEOUT_MS  15000  // idle time before a half-typed byte (and waiting modifiers) is cleared
-#define CLEAR_HOLD_MS    1000   // hold both keys this long to clear
-#define DEBOUNCE_MS      10     // a key must be stable this long to count
+#define BYTE_TIMEOUT_MS  15000                  // idle time before a half-typed byte (and waiting modifiers) is cleared
+#define DIM_TIMEOUT_MS   (2 * BYTE_TIMEOUT_MS)  // idle time before the OLED dims
+#define CLEAR_HOLD_MS    1000                   // hold both keys this long to clear
+#define DEBOUNCE_MS      10                     // a key must be stable this long to count
+#define BOOT_SCREEN_MS   3000                   // how long the boot screen shows (a key press skips it)
+#define BOOT_GREETING    "Thank you"            // shown above the owner's name at boot
+
+#define OLED_ADDR        0x3C  // most 128x32 modules; some use 0x3D
+#define OLED_BRIGHT      0xCF  // contrast when active
+#define OLED_DIM         0x01  // contrast when idle
+
+#define BIT_FLASH_MS     120   // LED flash on the key that entered a bit
+#define SENT_FLASH_MS    300   // LED flash on both keys when a byte is done
+
+// Per-unit colours come from units.csv; these are the defaults (0xRRGGBB)
+#ifndef LED_BIT_COLOUR
+#define LED_BIT_COLOUR   0x0080FF  // a bit was entered
+#endif
+#ifndef LED_SENT_COLOUR
+#define LED_SENT_COLOUR  0x00FF40  // a key was sent (or a modifier is waiting)
+#endif
+#define LED_ERROR_COLOUR 0xFF0000  // unused value, nothing sent
+#define LED_CLEAR_COLOUR 0xFFA000  // cleared by holding both keys
 
 #ifndef OWNER_NAME
 #define OWNER_NAME "0b-board"  // set per unit in units.csv (see units.example.csv)
@@ -19,7 +42,7 @@
 #define OLED_SCL   5
 #define KEY_ONE    14  // to GND, active low
 #define KEY_ZERO   15  // to GND, active low
-#define LED_DATA   16  // via 74AHCT1G125 to SK6812 chain (not used yet)
+#define LED_DATA   16  // via 74AHCT1G125 to the SK6812 chain: key "1" first, then key "0"
 
 // ---------------------------------------------------------------------------
 // Keys
@@ -112,6 +135,83 @@ static bool chord;            // both keys went down: no bit on release
 static bool chord_cleared;
 static uint32_t chord_start;
 
+// ---------------------------------------------------------------------------
+// Display
+
+static char status[24];     // bottom line: last key sent, "Cleared", ...
+static bool screen_dirty;   // redraw needed
+static bool booting = true; // boot screen showing
+static bool dimmed;
+
+static void set_status(const char *s) {
+    snprintf(status, sizeof status, "%s", s);
+    screen_dirty = true;
+}
+
+static void show_boot_screen(void) {
+    ssd1306_clear();
+    ssd1306_text_centered(2, BOOT_GREETING, 1);
+    if (ssd1306_text_width(OWNER_NAME, 2) <= OLED_WIDTH)
+        ssd1306_text_centered(14, OWNER_NAME, 2);
+    else
+        ssd1306_text_centered(18, OWNER_NAME, 1);
+    ssd1306_show();
+}
+
+static void draw_main_screen(void) {
+    // Top: bits so far, big, as "0110 0___"
+    char shown[10];
+    for (int i = 0, j = 0; i < 8; i++) {
+        if (i == 4) shown[j++] = ' ';
+        shown[j++] = i < bit_count ? '0' + (bits >> (bit_count - 1 - i) & 1) : '_';
+        shown[j] = '\0';
+    }
+
+    // Middle: modifiers waiting for the next key
+    char mods[24] = "";
+    if (waiting_mods & (KEYBOARD_MODIFIER_LEFTCTRL | KEYBOARD_MODIFIER_RIGHTCTRL)) strcat(mods, "Ctrl+");
+    if (waiting_mods & (KEYBOARD_MODIFIER_LEFTSHIFT | KEYBOARD_MODIFIER_RIGHTSHIFT)) strcat(mods, "Shift+");
+    if (waiting_mods & (KEYBOARD_MODIFIER_LEFTALT | KEYBOARD_MODIFIER_RIGHTALT)) strcat(mods, "Alt+");
+    if (waiting_mods & (KEYBOARD_MODIFIER_LEFTGUI | KEYBOARD_MODIFIER_RIGHTGUI)) strcat(mods, "Win+");
+
+    ssd1306_clear();
+    ssd1306_text_centered(0, shown, 2);
+    ssd1306_text(0, 17, mods, 1);
+    ssd1306_text(0, 25, status, 1);
+    ssd1306_show();
+}
+
+static void display_task(uint32_t now) {
+    if (booting && now >= BOOT_SCREEN_MS) {
+        booting = false;
+        leds_set(0, 0);
+        screen_dirty = true;
+    }
+    if (!booting && screen_dirty) {
+        draw_main_screen();
+        screen_dirty = false;
+    }
+    if (!dimmed && now - last_activity >= DIM_TIMEOUT_MS) {
+        ssd1306_contrast(OLED_DIM);
+        dimmed = true;
+    }
+}
+
+static void wake(void) {
+    if (booting) {  // a key press skips the boot screen
+        booting = false;
+        leds_set(0, 0);
+    }
+    screen_dirty = true;
+    if (dimmed) {
+        ssd1306_contrast(OLED_BRIGHT);
+        dimmed = false;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Typing
+
 static const char *to_binary(uint8_t v, uint8_t count) {
     static char s[9];
     for (uint8_t i = 0; i < count; i++) s[i] = (v >> (count - 1 - i)) & 1 ? '1' : '0';
@@ -121,7 +221,8 @@ static const char *to_binary(uint8_t v, uint8_t count) {
 
 static void clear_all(const char *why) {
     bits = bit_count = waiting_mods = 0;
-    printf("cleared (%s)\n", why);
+    set_status(why);
+    printf("%s\n", why);
 }
 
 static bool is_letter(uint8_t v) {
@@ -131,12 +232,18 @@ static bool is_letter(uint8_t v) {
 static void handle_byte(uint8_t v) {
     key_action_t a = keymap_action(v);
     char name[16];
+    char line[sizeof status];
     keymap_name(v, name, sizeof name);
 
     switch (a.kind) {
         case KEY_MODIFIER:
             waiting_mods ^= a.modifiers;  // typing it again cancels it
-            printf("%s: %s %s\n", to_binary(v, 8), name, waiting_mods & a.modifiers ? "waiting" : "cancelled");
+            if (waiting_mods & a.modifiers) {
+                snprintf(line, sizeof line, "%s = %d", name, v);
+                leds_flash(LED_SENT_COLOUR, LED_SENT_COLOUR, SENT_FLASH_MS);
+            } else {
+                snprintf(line, sizeof line, "%s off", name);
+            }
             break;
 
         case KEY_PRESS: {
@@ -150,39 +257,50 @@ static void handle_byte(uint8_t v) {
             queue_report(mods, a.keycode);
             queue_report(0, 0);  // release
             waiting_mods = 0;
-            printf("%s: %s\n", to_binary(v, 8), name);
+            snprintf(line, sizeof line, "%s = %d", name, v);
+            leds_flash(LED_SENT_COLOUR, LED_SENT_COLOUR, SENT_FLASH_MS);
             break;
         }
 
         default:
-            printf("%s: no key\n", to_binary(v, 8));
+            snprintf(line, sizeof line, "%d: no key", v);
+            leds_flash(LED_ERROR_COLOUR, LED_ERROR_COLOUR, SENT_FLASH_MS);
             break;
     }
+    set_status(line);
+    printf("%s: %s\n", to_binary(v, 8), line);
 }
 
 static void add_bit(uint8_t bit) {
     bits = (uint8_t)(bits << 1) | bit;
     bit_count++;
+    screen_dirty = true;
+    if (bit)
+        leds_flash(LED_BIT_COLOUR, 0, BIT_FLASH_MS);
+    else
+        leds_flash(0, LED_BIT_COLOUR, BIT_FLASH_MS);
     printf("%s\n", to_binary(bits, bit_count));
+
     if (bit_count == 8) {
         handle_byte(bits);
         bits = bit_count = 0;
     }
 }
 
-static void input_task(void) {
-    uint32_t now = to_ms_since_boot(get_absolute_time());
+static void input_task(uint32_t now) {
     int one = button_update(&key_one, now);
     int zero = button_update(&key_zero, now);
 
     if (one || zero) last_activity = now;
+    if (one > 0 || zero > 0) wake();
 
     if ((one > 0 || zero > 0) && key_one.down && key_zero.down) {
         chord = true;
         chord_start = now;
     }
     if (chord && !chord_cleared && key_one.down && key_zero.down && now - chord_start >= CLEAR_HOLD_MS) {
-        clear_all("both keys held");
+        clear_all("Cleared");
+        leds_flash(LED_CLEAR_COLOUR, LED_CLEAR_COLOUR, SENT_FLASH_MS);
         chord_cleared = true;
     }
 
@@ -196,7 +314,7 @@ static void input_task(void) {
     }
 
     if ((bit_count || waiting_mods) && now - last_activity >= BYTE_TIMEOUT_MS)
-        clear_all("timeout");
+        clear_all("Timed out");
 }
 
 // ---------------------------------------------------------------------------
@@ -210,15 +328,24 @@ int main(void) {
     gpio_set_function(OLED_SCL, GPIO_FUNC_I2C);
     gpio_pull_up(OLED_SDA);
     gpio_pull_up(OLED_SCL);
+    ssd1306_init(OLED_I2C, OLED_ADDR);
+    ssd1306_contrast(OLED_BRIGHT);
+
+    leds_init(LED_DATA);
+    leds_set(LED_SENT_COLOUR, LED_SENT_COLOUR);  // lit during the boot screen
 
     button_init(&key_one);
     button_init(&key_zero);
 
+    show_boot_screen();
     printf("0b-board for %s\n", OWNER_NAME);
 
     while (true) {
+        uint32_t now = to_ms_since_boot(get_absolute_time());
         tud_task();
-        input_task();
+        input_task(now);
         usb_send_task();
+        leds_task();
+        display_task(now);
     }
 }

@@ -1,9 +1,12 @@
 # Example unit list. Copy to units.csv (not committed) and add the real boards;
 # the build and flash.ps1 use units.csv when it exists, otherwise this file.
 # One line per board. Each line builds build/0b-board-<id>.uf2.
-#   id:       short name used in the file name (letters, digits, - or _)
-#   owner:    name on the boot screen
-#   usb_name: name the computer shows for the keyboard (blank = 0b-board)
-# Don't use commas inside a field.
-# id,owner,usb_name
+#   id:          short name used in the file name (letters, digits, - or _)
+#   owner:       name on the boot screen
+#   usb_name:    name the computer shows for the keyboard (blank = 0b-board)
+#   bit_colour:  LED colour when a bit is entered, RRGGBB (blank = 0080FF blue)
+#   sent_colour: LED colour when a key is sent, RRGGBB (blank = 00FF40 green)
+# Fields after owner are optional. Don't use commas inside a field.
+# id,owner,usb_name,bit_colour,sent_colour
 dev,Dev Board,
+purple,Dr Example,,8000FF,FF40C0

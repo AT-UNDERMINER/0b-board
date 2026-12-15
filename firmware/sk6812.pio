@@ -1,0 +1,19 @@
+; SK6812 / WS2812-style serial LED output, 10 PIO cycles per bit at 800 kHz.
+; A 0 bit is high for T1 cycles (0.375 us); a 1 bit is high for T1 + T2 (0.75 us).
+
+.program sk6812
+.side_set 1
+
+.define public T1 3
+.define public T2 3
+.define public T3 4
+
+.wrap_target
+bitloop:
+    out x, 1        side 0 [T3 - 1] ; low gap, fetch next bit
+    jmp !x do_zero  side 1 [T1 - 1] ; rising edge
+do_one:
+    jmp bitloop     side 1 [T2 - 1] ; stay high for a 1
+do_zero:
+    nop             side 0 [T2 - 1] ; go low early for a 0
+.wrap

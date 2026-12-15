@@ -11,9 +11,9 @@ Built as a thank-you gift for my university lecturers. I'm making 10 units, each
 ## How it works
 
 1. Press **1** or **0** to enter a bit (MSB first).
-2. The OLED shows the bits entered so far, plus a live preview of the character they'll produce.
+2. The OLED shows the bits entered so far (e.g. `0110 0___`), any waiting modifiers, and the last key sent with its decimal value.
 3. On the 8th bit, the byte is sent over USB HID as a keystroke, e.g. `01100001` → `a`.
-4. The RGB LED under each key gives feedback: a flash when a bit is registered, and a different colour when a character is sent.
+4. The RGB LED under each key gives feedback: the key you pressed flashes when its bit registers, both flash in a second colour when a key is sent, red for a value with no key, and amber when cleared.
 5. Hold both keys to clear the current byte (and any waiting modifiers) and start again.
 6. A half-typed byte clears itself after 15 seconds with no key presses (`BYTE_TIMEOUT_MS` in the firmware).
 7. After twice that time with no key presses (30 seconds), the OLED dims to protect it from burn-in. The next key press wakes it.
@@ -79,8 +79,8 @@ The PCB is identical for every unit. Each base plate is laser-engraved for its l
 Each unit is personalised without changing the PCB:
 
 - **Base plate engraving:** the lecturer's name, a thank-you line, and the same message in binary.
-- **OLED boot screen:** shows the lecturer's name. Set per unit at build time.
-- **LED colour scheme:** a different scheme for each unit.
+- **OLED boot screen:** "Thank you" and the lecturer's name for 3 seconds at power-on. Set per unit at build time (up to 21 characters; 10 or fewer show in large text).
+- **LED colour scheme:** the bit and sent colours can be set for each unit.
 
 ## Firmware
 
@@ -89,14 +89,16 @@ Written in **C with the Raspberry Pi Pico SDK**. It's the platform I was taught 
 - [x] Debounced keys, bit entry, both-keys clear, byte timeout
 - [x] USB boot keyboard via TinyUSB, with the [keymap](docs/keymap.md), waiting modifiers and Caps Lock correction
 - [x] One firmware image per unit from a local `units.csv`
-- [ ] SSD1306 OLED over `hardware/i2c`: bits, preview, boot screen, dimming
-- [ ] SK6812 LEDs through PIO, with a colour scheme per unit
+- [x] SSD1306 OLED over `hardware/i2c`: bits, modifiers, last key, boot screen, dimming
+- [x] SK6812 LEDs through PIO, with colours per unit
 
-Timings are `#define`s at the top of [firmware/main.c](firmware/main.c): `BYTE_TIMEOUT_MS`, `CLEAR_HOLD_MS` and `DEBOUNCE_MS`. Debug output goes to UART0 (GP0, 115200 baud), because USB is used by the keyboard.
+All of the above builds but has not been tested on hardware yet.
+
+Settings are `#define`s at the top of [firmware/main.c](firmware/main.c): timings (`BYTE_TIMEOUT_MS`, `DIM_TIMEOUT_MS`, `CLEAR_HOLD_MS`, `DEBOUNCE_MS`, `BOOT_SCREEN_MS`), the boot greeting, the OLED address (`0x3C`) and contrast, and the LED colours and flash times. LED brightness is `LED_BRIGHTNESS` in `leds.c`. Debug output goes to UART0 (GP0, 115200 baud), because USB is used by the keyboard.
 
 ### Per-unit builds
 
-Each board is a line in a unit list: an id, the owner's name for the boot screen, and optionally the name the computer shows for the keyboard (default `0b-board`, set by `DEFAULT_USB_NAME` in `CMakeLists.txt`).
+Each board is a line in a unit list: an id, the owner's name for the boot screen, and optionally the name the computer shows for the keyboard (default `0b-board`, set by `DEFAULT_USB_NAME` in `CMakeLists.txt`) and the two LED colours. See the comments in the example file.
 
 The repo only has [firmware/units.example.csv](firmware/units.example.csv). Copy it to `firmware/units.csv` and put the real boards there. `units.csv` is git-ignored, so names never get committed. The build and the flash script use `units.csv` when it exists, otherwise the example. After creating or editing `units.csv`, re-run the CMake configure step. One build makes a UF2 for every line:
 

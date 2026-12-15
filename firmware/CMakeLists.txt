@@ -39,9 +39,10 @@ endif()
 message(STATUS "Building units from ${UNITS_FILE}")
 
 # One firmware image per board listed in units.csv: build/0b-board-<id>.uf2
-function(add_unit id owner usb_name)
+function(add_unit id owner usb_name bit_colour sent_colour)
     set(target 0b-board-${id})
-    add_executable(${target} main.c keymap.c usb_descriptors.c)
+    add_executable(${target} main.c keymap.c usb_descriptors.c ssd1306.c font.c leds.c)
+    pico_generate_pio_header(${target} ${CMAKE_CURRENT_LIST_DIR}/sk6812.pio)
 
     pico_set_program_name(${target} "0b-board")
     pico_set_program_description(${target} "Binary keyboard for ${owner}")
@@ -50,6 +51,12 @@ function(add_unit id owner usb_name)
     target_compile_definitions(${target} PRIVATE
             OWNER_NAME="${owner}"
             USB_PRODUCT_NAME="${usb_name}")
+    if(bit_colour)
+        target_compile_definitions(${target} PRIVATE LED_BIT_COLOUR=0x${bit_colour})
+    endif()
+    if(sent_colour)
+        target_compile_definitions(${target} PRIVATE LED_SENT_COLOUR=0x${sent_colour})
+    endif()
 
     # USB is used by the keyboard, so debug printf goes to UART0 (GP0)
     pico_enable_stdio_uart(${target} 1)
@@ -61,10 +68,13 @@ function(add_unit id owner usb_name)
             pico_unique_id
             hardware_i2c
             hardware_pio
+            hardware_clocks
             tinyusb_device)
 
     pico_add_extra_outputs(${target})
 endfunction()
+
+set(HEX6 "^([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])?$")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${UNITS_FILE})
 file(STRINGS ${UNITS_FILE} unit_lines)
@@ -74,18 +84,25 @@ foreach(line IN LISTS unit_lines)
         continue()
     endif()
     string(REPLACE "," ";" fields "${line}")
-    list(APPEND fields "" "")  # so a blank usb_name still gives three fields
-    list(GET fields 0 id)
-    list(GET fields 1 owner)
-    list(GET fields 2 usb_name)
-    string(STRIP "${id}" id)
-    string(STRIP "${owner}" owner)
-    string(STRIP "${usb_name}" usb_name)
-    if(NOT id MATCHES "^[A-Za-z0-9_-]+$" OR owner STREQUAL "")
-        message(FATAL_ERROR "units.csv: bad line '${line}' (need id,owner[,usb_name])")
+    list(APPEND fields "" "" "" "")  # optional fields may be left off
+    set(names id owner usb_name bit_colour sent_colour)
+    foreach(i RANGE 4)
+        list(GET names ${i} name)
+        list(GET fields ${i} value)
+        string(STRIP "${value}" ${name})
+    endforeach()
+    if(NOT id MATCHES "^[A-Za-z0-9_-]+$" OR owner STREQUAL ""
+            OR NOT bit_colour MATCHES "${HEX6}" OR NOT sent_colour MATCHES "${HEX6}")
+        message(FATAL_ERROR "${UNITS_FILE}: bad line '${line}'\n"
+                "Expected id,owner[,usb_name[,bit_colour[,sent_colour]]] with colours as RRGGBB")
+    endif()
+    string(LENGTH "${owner}" owner_len)
+    if(owner_len GREATER 21)
+        message(FATAL_ERROR "${UNITS_FILE}: owner '${owner}' is ${owner_len} characters; "
+                "the OLED fits 21 (10 at the larger size)")
     endif()
     if(usb_name STREQUAL "")
         set(usb_name "${DEFAULT_USB_NAME}")
     endif()
-    add_unit(${id} "${owner}" "${usb_name}")
+    add_unit(${id} "${owner}" "${usb_name}" "${bit_colour}" "${sent_colour}")
 endforeach()
