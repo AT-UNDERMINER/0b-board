@@ -22,7 +22,7 @@ It shows up as a standard USB keyboard, so it needs no drivers.
 
 | Part | Choice | Notes |
 |---|---|---|
-| MCU | Raspberry Pi Pico 2 (RP2350) | Same footprint as the Pico 1 (RP2040), so either works. Soldered flat on its castellated pads, on the underside of the PCB |
+| MCU | Raspberry Pi Pico (RP2040) | Soldered flat on its castellated pads, on the underside of the PCB |
 | Display | 0.91" 128×32 SSD1306 OLED, I2C, white | Check the module's pin order before finalising the footprint (GND, VCC, SCL, SDA on the MakerFocus module) |
 | Switches | 2× MX-style switches | In hot-swap sockets |
 | Sockets | 2× Kailh MX hot-swap sockets | |
@@ -40,6 +40,7 @@ It shows up as a standard USB keyboard, so it needs no drivers.
 | OLED VCC | 36 | 3V3 | |
 | Key "1" | 19 | GP14 | Switch to GND, internal pull-up |
 | Key "0" | 20 | GP15 | Switch to GND, internal pull-up |
+| Debug UART TX | 1 | GP0 | UART0 to a test point, since USB is used by HID |
 | LED data | 21 | GP16 | → 74AHCT1G125 → 330 Ω → LED "1" DIN → DOUT → LED "0" DIN |
 | LED + shifter power | 40 | VBUS (5 V) | |
 | Ground | 3, 8, 13, 18, 23, 28, 33, 38 | GND | |
@@ -47,7 +48,7 @@ It shows up as a standard USB keyboard, so it needs no drivers.
 ### Schematic notes
 
 - 100 nF decoupling capacitor at each LED and at the level shifter, plus a 10 µF bulk capacitor on the 5 V rail.
-- Keys are wired to GND with pull-ups. This avoids RP2350 erratum E9, which affects internal pull-downs.
+- Keys are wired to GND using the internal pull-ups, so a pressed key reads low.
 - Two LEDs draw under 120 mA even at full white, well within what VBUS can supply.
 - The USB port sits at the board edge.
 
@@ -84,24 +85,24 @@ Written in **C with the Raspberry Pi Pico SDK**. It's the platform I was taught 
 - Debounced key handling
 - Per-unit settings (owner name, LED colours) passed as CMake options
 
-Build (planned):
+Build from `firmware/` (or open that folder with the Raspberry Pi Pico VS Code extension):
 
 ```bash
-mkdir build && cd build
-cmake .. -DPICO_BOARD=pico2 -DOWNER="Dr Example"
-make
+cd firmware
+cmake -B build -G Ninja -DOWNER="Dr Example"
+cmake --build build
 ```
 
 Then hold BOOTSEL, plug in the Pico, and copy `0b-board.uf2` to the drive that appears.
 
-## Repository layout (planned)
+## Repository layout
 
 ```
 0b-board/
 ├── firmware/     # Pico SDK C project
-├── hardware/     # KiCad schematic + PCB, gerbers, BOM
-├── enclosure/    # Base plate DXF/STEP, engraving artwork
-├── docs/         # Photos, build notes
+├── hardware/     # KiCad schematic + PCB
+├── enclosure/    # (planned) Base plate DXF/STEP, engraving artwork
+├── docs/         # (planned) Photos, build notes
 └── README.md
 ```
 
@@ -123,4 +124,4 @@ Inspired by Ryan Wise's [Binary Keyboard](https://ryanwise.me/projects/binary-ke
 
 ## License
 
-TBD
+MIT, see [LICENSE](LICENSE).
