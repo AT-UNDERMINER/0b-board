@@ -1,6 +1,6 @@
 {
   "board": "D:\\repos\\AT_UNDERMINER\\0b-board\\hardware\\0b-board PCB.kicad_pcb",
-  "timestamp": "2026-12-27T14:27:51",
+  "timestamp": "2026-12-27T18:51:47",
   "total_violations": 4,
   "violation_counts": {
     "lib_footprint_mismatch": 2,
@@ -75,6 +75,14 @@
             "x": 168.764824,
             "y": 92.04978
           }
+        },
+        {
+          "description": "PTH pad 2 [GND] of MX1",
+          "uuid": "4e9237ce-1b08-4073-a950-0475561e4614",
+          "pos": {
+            "x": 175.39,
+            "y": 93.72
+          }
         }
       ]
     },
@@ -95,6 +103,14 @@
           "pos": {
             "x": 149.714824,
             "y": 92.04978
+          }
+        },
+        {
+          "description": "PTH pad 2 [GND] of MX2",
+          "uuid": "67c7a32a-8150-4e63-a078-72392fabe150",
+          "pos": {
+            "x": 156.34,
+            "y": 93.72
           }
         }
       ]
