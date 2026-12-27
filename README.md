@@ -6,7 +6,7 @@ Built as a thank-you gift for my university lecturers. I'm making 10 units, each
 
 ![3D render of the 0b-board PCB](docs/board-3d.png)
 
-> **Status:** 🟡 v1.0 PCBs ordered (December 2026). The keys, screen and USB typing work on a breadboard. The LEDs and the PCB itself haven't been tested yet.
+> **Status:** 🟡 v1.0 PCBs ordered (December 2026). The keys, screen and USB typing work on a breadboard. The LED data signal looks right on an oscilloscope, but no LEDs have been connected yet. The PCB itself hasn't been tested.
 
 ---
 
@@ -110,7 +110,7 @@ Written in **C with the Raspberry Pi Pico SDK**. It's the platform I was taught 
 - [x] SK6812 LEDs through PIO, with colours per unit
 - [x] Flashing mode without the BOOTSEL button (hold both keys while plugging in)
 
-The keys, screen and USB typing have been tested on a breadboard Pico, without the debounce capacitors. The LEDs haven't been tested yet. The full checklist and breadboard wiring are in [docs/testing.md](docs/testing.md).
+The keys, screen and USB typing have been tested on a breadboard Pico, without the debounce capacitors. The LED data signal has been checked with an oscilloscope, but not with real LEDs yet. The full checklist and breadboard wiring are in [docs/testing.md](docs/testing.md).
 
 Settings are `#define`s at the top of [firmware/main.c](firmware/main.c): timings (`BYTE_TIMEOUT_MS`, `DIM_TIMEOUT_MS`, `CLEAR_HOLD_MS`, `FLASH_HOLD_MS`, `DEBOUNCE_MS`, `BOOT_SCREEN_MS`), the boot greeting, the OLED address (`0x3C`) and contrast, and the LED colours and flash times. LED brightness is `LED_BRIGHTNESS` in `leds.c`. Debug output goes to UART0 (GP0, 115200 baud), because USB is used by the keyboard.
 

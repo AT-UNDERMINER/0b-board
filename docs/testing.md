@@ -2,7 +2,7 @@
 
 Test the firmware on a breadboard while the v1.0 boards are being made. The pins match the PCB.
 
-**27 December 2026:** the keys, screen and typing work on a breadboard Pico with the 10 kΩ and 4.7 kΩ resistors but no capacitors. The LEDs haven't been tested. Tick off the individual checks below as they're done.
+**27 December 2026:** the keys, screen and typing work on a breadboard Pico with the 10 kΩ and 4.7 kΩ resistors but no capacitors. The LED data signal on GP28 was checked with an oscilloscope: one key press sends 48 pulses at 795 kHz over about 60 µs, 3.44 V peak, as expected for two SK6812 LEDs. No LEDs have been connected yet. Tick off the individual checks below as they're done.
 
 ## Wiring
 
