@@ -1,6 +1,6 @@
 {
   "board": "D:\\repos\\AT_UNDERMINER\\0b-board\\hardware\\0b-board PCB.kicad_pcb",
-  "timestamp": "2026-12-27T14:25:23",
+  "timestamp": "2026-12-27T14:27:51",
   "total_violations": 4,
   "violation_counts": {
     "lib_footprint_mismatch": 2,

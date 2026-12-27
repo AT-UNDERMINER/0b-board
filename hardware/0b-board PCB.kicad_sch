@@ -4239,6 +4239,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 229.87 22.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "833da270-4408-41c5-a691-d68aac309fd9")
 		)
@@ -4383,6 +4394,17 @@
 			)
 		)
 		(property "Description" "Tag-Connect’s 6-pins connector"
+			(at 67.31 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" ""
 			(at 67.31 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -4718,6 +4740,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 31.75 168.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(instances
 			(project "0b-board PCB"
 				(path "/01150d0a-7c2c-42ce-bc1d-c67fc9aaf29c"
@@ -4784,6 +4817,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 162.56 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C23162"
 			(at 162.56 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -4876,6 +4920,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C23138"
+			(at 232.41 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "f1461d07-215a-4fec-b700-091092158394")
 		)
@@ -4946,6 +5001,17 @@
 			)
 		)
 		(property "Description" "Single Buffer Gate Tri-State, Low-Voltage CMOS"
+			(at 147.32 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C7484"
 			(at 147.32 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -5125,6 +5191,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C14663"
+			(at 172.72 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "d66a10a2-ff1c-41db-ae0f-abd756b43584")
 		)
@@ -5283,6 +5360,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 139.7 22.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "a5a0668c-5fe6-4372-80b1-104d934c3a37")
 		)
@@ -5304,7 +5392,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "336d7588-bcba-4f32-b66c-3ced8886f22c")
 		(property "Reference" "A2"
@@ -5353,6 +5441,17 @@
 		)
 		(property "Description" "Versatile and inexpensive microcontroller module (with debug pins) powered by RP2040 dual-core Arm Cortex-M0+ processor up to 133 MHz, 264kB SRAM, 2MB QSPI flash; also supports Raspberry Pi Pico 2"
 			(at 66.04 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" ""
+			(at 66.04 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5567,6 +5666,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 215.9 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "69e22717-3fc2-43d6-86d1-a3d72a5e21f1")
 		)
@@ -5645,6 +5755,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 187.96 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C23162"
 			(at 187.96 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -5968,6 +6089,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C14663"
+			(at 213.36 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "44e3b889-1ac6-4009-98be-83ff222e8410")
 		)
@@ -6037,6 +6169,17 @@
 			)
 		)
 		(property "Description" "Reverse mount adressable LED (WS2812 protocol)"
+			(at 147.32 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C5149201"
 			(at 147.32 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -6125,6 +6268,17 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
+			(at 31.75 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" ""
 			(at 31.75 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -6749,6 +6903,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 166.37 22.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "be419421-03ec-4444-b12d-43dc443c187f")
 		)
@@ -6895,6 +7060,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 199.39 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C23162"
 			(at 199.39 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -7064,6 +7240,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 31.75 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(instances
 			(project "0b-board PCB"
 				(path "/01150d0a-7c2c-42ce-bc1d-c67fc9aaf29c"
@@ -7217,6 +7404,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C25804"
+			(at 175.26 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "5c114e80-1e4c-4379-9cda-701793511bd4")
 		)
@@ -7289,6 +7487,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 240.03 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C15849"
 			(at 240.03 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -7689,6 +7898,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C25804"
+			(at 151.13 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "bddb20fc-43eb-48c9-8c40-b77592975326")
 		)
@@ -7922,6 +8142,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C25804"
+			(at 140.97 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "ee35ba39-310f-4234-bfcf-53d732f6ae33")
 		)
@@ -7994,6 +8225,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 227.33 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C15850"
 			(at 227.33 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -8239,6 +8481,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 198.12 22.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "1e20dbb7-4c30-4ebd-91c4-298a72e287fd")
 		)
@@ -8337,7 +8590,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "ba14f31c-cc55-4e0c-b91f-448f954d8ce2")
 		(property "Reference" "MX2"
@@ -8383,6 +8636,17 @@
 			)
 		)
 		(property "Description" "Push button switch, normally open, two pins, 45° tilted, Kailh CPG151101S11 for Cherry MX style switches"
+			(at 132.08 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C41430893"
 			(at 132.08 160.02 0)
 			(hide yes)
 			(show_name no)
@@ -8465,6 +8729,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 200.66 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C15850"
 			(at 200.66 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -8788,6 +9063,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C14663"
+			(at 158.75 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "35c9b0c0-f250-4219-a5bd-be913e26ed58")
 		)
@@ -8859,6 +9145,17 @@
 			)
 		)
 		(property "Description" "test point"
+			(at 213.36 22.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" ""
 			(at 213.36 22.86 0)
 			(hide yes)
 			(show_name no)
@@ -9332,6 +9629,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 152.4 22.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "5ee6201b-4bcc-44f9-8f16-90a415889776")
 		)
@@ -9488,6 +9796,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C15849"
+			(at 252.73 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "8292e74f-ea38-4608-8298-58a8c20f84a7")
 		)
@@ -9560,6 +9879,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 186.69 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C14663"
 			(at 186.69 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -9652,6 +9982,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 31.75 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(instances
 			(project "0b-board PCB"
 				(path "/01150d0a-7c2c-42ce-bc1d-c67fc9aaf29c"
@@ -9718,6 +10059,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 215.9 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C23162"
 			(at 215.9 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -9886,6 +10238,17 @@
 				)
 			)
 		)
+		(property "LCSC Part #" ""
+			(at 182.88 22.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "3d8ee704-6852-461f-8126-499b4567edfb")
 		)
@@ -9952,6 +10315,17 @@
 			)
 		)
 		(property "Description" "Reverse mount adressable LED (WS2812 protocol)"
+			(at 99.06 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C5149201"
 			(at 99.06 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -10070,7 +10444,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "fec738e5-4c54-42d9-900d-389eba194fbb")
 		(property "Reference" "MX1"
@@ -10116,6 +10490,17 @@
 			)
 		)
 		(property "Description" "Push button switch, normally open, two pins, 45° tilted, Kailh CPG151101S11 for Cherry MX style switches"
+			(at 109.22 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C41430893"
 			(at 109.22 158.75 0)
 			(hide yes)
 			(show_name no)
