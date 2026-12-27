@@ -4,7 +4,9 @@ A two-key binary keyboard. Type one bit at a time on a **1** key and a **0** key
 
 Built as a thank-you gift for my university lecturers. I'm making 10 units, each one personalised for a lecturer.
 
-> **Status:** 🟡 Planning / design. Firmware is written and ready for breadboard testing. No PCBs have been ordered yet.
+![3D render of the 0b-board PCB](docs/board-3d.png)
+
+> **Status:** 🟡 v1.0 PCBs ordered (December 2026). The keys, screen and USB typing work on a breadboard. The LEDs and the PCB itself haven't been tested yet.
 
 ---
 
@@ -30,29 +32,37 @@ The full table is in [docs/keymap.md](docs/keymap.md). [docs/keymap.csv](docs/ke
 
 ## Hardware
 
+| Top | Bottom |
+|---|---|
+| ![Top of the PCB](docs/board-top.png) | ![Bottom of the PCB](docs/board-bottom.png) |
+
+The Pico, screen and keys go on the top. Everything else is on the bottom. The renders don't show the screen (it sits in the U2 outline), the switches or the keycaps.
+
+The full schematic is in [docs/schematic.pdf](docs/schematic.pdf).
+
 | Part | Choice | Notes |
 |---|---|---|
-| MCU | Raspberry Pi Pico (RP2040) | Soldered flat on its castellated pads, on the underside of the PCB |
-| Display | 0.91" 128×32 SSD1306 OLED, I2C, white | Check the module's pin order before finalising the footprint (GND, VCC, SCL, SDA on the MakerFocus module) |
-| Switches | 2× MX-style switches | In hot-swap sockets |
-| Sockets | 2× Kailh MX hot-swap sockets | |
+| MCU | Raspberry Pi Pico (RP2040) | Soldered flat on its castellated pads, on the top of the PCB |
+| Display | 0.91" 128×32 SSD1306 OLED, I2C, white | 4-pin module on the top of the PCB. Pin order GND, VCC, SCL, SDA |
+| Switches | 2× Gateron G Pro 3.0 | Brown (tactile) or blue (clicky). Clear housing, so the LED shines through |
+| Sockets | 2× Kailh MX hot-swap sockets | Switches can be swapped without soldering |
 | Key lighting | 2× SK6812MINI-E (reverse-mount RGB) | Shines up through the PCB into the switch's LED window |
 | Level shifter | 74AHCT1G125 | Shifts the 3.3 V data signal up to 5 V for the LEDs |
-| Keycaps | 2× shine-through "1" / "0" (or translucent blanks) | |
-| PCB | Custom, designed in KiCad | Matte black with ENIG finish. Forms the top face of the device |
+| Keycaps | 2× clear relegendable caps | A printed "1" or "0" goes under the clear top |
+| PCB | Custom, designed in KiCad | 80 × 65 mm, 2 layers, black with a lead-free HASL finish. Forms the top face of the device |
 
 ### Pin map
 
 | Function | Pico pin | GPIO | Notes |
 |---|---|---|---|
-| OLED SDA | 6 | GP4 | I2C0 |
-| OLED SCL | 7 | GP5 | I2C0 |
+| OLED SDA | 31 | GP26 | I2C1 |
+| OLED SCL | 32 | GP27 | I2C1 |
 | OLED VCC | 36 | 3V3 | |
-| Key "1" | 19 | GP14 | Switch to GND, external pull-up and debounce |
-| Key "0" | 20 | GP15 | Switch to GND, external pull-up and debounce |
+| Key "1" | 29 | GP22 | Switch to GND, external pull-up and debounce |
+| Key "0" | 27 | GP21 | Switch to GND, external pull-up and debounce |
 | Debug UART TX | 1 | GP0 | UART0 to pin 6 of the debug connector, since USB is used by HID |
-| Debug connector | 30, SWD pads | RUN, SWDIO, SWCLK | Tag-Connect TC2030 (J2), with 3V3 and GND |
-| LED data | 21 | GP16 | → 74AHCT1G125 → 330 Ω → LED "1" DIN → DOUT → LED "0" DIN |
+| Debug connector | 30, SWD pads | RUN, SWDIO, SWCLK | Tag-Connect TC2030-NL (J2), with 3V3 and GND |
+| LED data | 34 | GP28 | → 74AHCT1G125 → 330 Ω → LED "1" DIN → DOUT → LED "0" DIN |
 | LED + shifter power | 40 | VBUS (5 V) | |
 | Ground | 3, 8, 13, 18, 23, 28, 33, 38 | GND | |
 
@@ -67,14 +77,16 @@ The full table is in [docs/keymap.md](docs/keymap.md). [docs/keymap.csv](docs/ke
 
 ## Enclosure
 
-A sandwich build:
+A sandwich build, held together at the four corner holes. The base plate and feet are still being designed.
 
 ```
   [ keycaps ]
-  [ PCB (top face): switches, OLED ]
-  [ standoffs ]
-  [ anodised aluminium base plate, laser cut + engraved ]
-  [ silicone feet ]
+  [ M3 × 6 mm button-head screws ]
+  [ PCB (top face): Pico, switches, OLED ]
+  [ 10 mm M3 brass standoffs, female-female ]
+  [ 3 mm anodised aluminium base plate, laser cut + engraved ]
+  [ 3D-printed TPU feet ]
+  [ M3 × 10 mm button-head screws, up through the feet and plate ]
 ```
 
 The PCB is identical for every unit. Each base plate is laser-engraved for its lecturer, and carries a binary lookup table generated from [docs/keymap.csv](docs/keymap.csv).
@@ -98,7 +110,7 @@ Written in **C with the Raspberry Pi Pico SDK**. It's the platform I was taught 
 - [x] SK6812 LEDs through PIO, with colours per unit
 - [x] Flashing mode without the BOOTSEL button (hold both keys while plugging in)
 
-All of the above builds but has not been tested on hardware yet. The checklist and breadboard wiring are in [docs/testing.md](docs/testing.md).
+The keys, screen and USB typing have been tested on a breadboard Pico, without the debounce capacitors. The LEDs haven't been tested yet. The full checklist and breadboard wiring are in [docs/testing.md](docs/testing.md).
 
 Settings are `#define`s at the top of [firmware/main.c](firmware/main.c): timings (`BYTE_TIMEOUT_MS`, `DIM_TIMEOUT_MS`, `CLEAR_HOLD_MS`, `FLASH_HOLD_MS`, `DEBOUNCE_MS`, `BOOT_SCREEN_MS`), the boot greeting, the OLED address (`0x3C`) and contrast, and the LED colours and flash times. LED brightness is `LED_BRIGHTNESS` in `leds.c`. Debug output goes to UART0 (GP0, 115200 baud), because USB is used by the keyboard.
 
@@ -120,7 +132,7 @@ The Raspberry Pi Pico VS Code extension works too: open `firmware/` and build al
 
 Run `.\flash.ps1` from `firmware/` in PowerShell. It goes through `units.csv` in order and names the next unit. Hold BOOTSEL, plug that board in, and the script copies the right UF2 onto it. Unplug, label the board, repeat. `.\flash.ps1 smith` flashes just one unit.
 
-A board that already runs this firmware can be reflashed without BOOTSEL, which is out of reach once the base plate is on: hold both keys while plugging it in until the OLED says "Flash mode".
+A board that already runs this firmware can be reflashed without the BOOTSEL button: hold both keys while plugging it in until the OLED says "Flash mode".
 
 ### Tests on the PC
 
@@ -131,9 +143,9 @@ A board that already runs this firmware can be reflashed without BOOTSEL, which 
 ```
 0b-board/
 ├── firmware/     # Pico SDK C project
-├── hardware/     # KiCad schematic + PCB
-├── enclosure/    # (planned) Base plate DXF/STEP, engraving artwork
-├── docs/         # Keymap, test checklist (and later photos, build notes)
+├── hardware/     # KiCad 10 schematic + PCB, and the JLCPCB files in production/
+├── enclosure/    # (planned) Fusion model, base plate and feet files, engraving artwork
+├── docs/         # Keymap, test checklist, schematic PDF and board images
 └── README.md
 ```
 
@@ -142,11 +154,13 @@ A board that already runs this firmware can be reflashed without BOOTSEL, which 
 - [x] Concept and design decisions
 - [x] Schematic (KiCad)
 - [x] Firmware: keys + HID → OLED → LEDs → personalisation
-- [ ] Breadboard test ([checklist](docs/testing.md))
-- [ ] PCB layout
-- [ ] Prototype run (5 boards): check footprints, LED alignment, keycap shine-through, OLED fit
+- [x] Breadboard test: keys, screen and typing
+- [ ] LED test, and the rest of the [checklist](docs/testing.md)
+- [x] PCB layout
+- [x] Order the v1.0 boards (10)
+- [ ] Check the first board: footprints, LED alignment, keycap shine-through, OLED fit
+- [ ] TPU feet design
 - [ ] Base plate design, quotes for cutting, anodising and engraving
-- [ ] Final run (10–15 boards)
 - [ ] Assemble, flash and personalise 10 units
 - [ ] Gift them 🎁
 

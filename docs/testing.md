@@ -1,16 +1,18 @@
 # Breadboard test checklist
 
-Test the firmware on a breadboard before finalising the PCB.
+Test the firmware on a breadboard while the v1.0 boards are being made. The pins match the PCB.
+
+**27 December 2026:** the keys, screen and typing work on a breadboard Pico with the 10 kΩ and 4.7 kΩ resistors but no capacitors. The LEDs haven't been tested. Tick off the individual checks below as they're done.
 
 ## Wiring
 
 | Part | Connect to |
 |---|---|
-| Key "1" | GP14 (pin 19) and GND |
-| Key "0" | GP15 (pin 20) and GND |
+| Key "1" | GP22 (pin 29) and GND |
+| Key "0" | GP21 (pin 27) and GND |
 | OLED GND, VCC | GND, 3V3 (pin 36) |
-| OLED SCL, SDA | GP5 (pin 7), GP4 (pin 6) |
-| LED data | GP16 (pin 21) → 74AHCT1G125 → 330 Ω → LED "1" DIN, then LED "1" DOUT → LED "0" DIN |
+| OLED SCL, SDA | GP27 (pin 32), GP26 (pin 31) |
+| LED data | GP28 (pin 34) → 74AHCT1G125 → 330 Ω → LED "1" DIN, then LED "1" DOUT → LED "0" DIN |
 | LED and level shifter power | VBUS (pin 40, 5 V) and GND, 100 nF at each part |
 | Debug output (optional) | GP0 (pin 1) → USB-serial adapter RX, 115200 baud, 3.3 V |
 
@@ -65,10 +67,10 @@ Flash `firmware/build/0b-board-dev.uf2`: hold BOOTSEL, plug in, and copy it to t
 
 - [ ] `.\flash.ps1 dev` finds the drive, copies the file and the board restarts
 
-## Prototype PCB only
+## v1.0 PCB only
 
 - [ ] Every footprint fits its part
 - [ ] LEDs line up with the switch windows and shine through the keycaps
 - [ ] The OLED fits and sits level
-- [ ] Standoffs are tall enough for the Pico, its USB plug and the sockets
+- [ ] The 10 mm standoffs leave room under the board for the sockets and SMD parts
 - [ ] SWD connector and test points work

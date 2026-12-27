@@ -41,12 +41,12 @@
 #endif
 
 // ---- Pin map: keep in sync with README.md and the schematic ----
-#define OLED_I2C   i2c0
-#define OLED_SDA   4
-#define OLED_SCL   5
-#define KEY_ONE    14  // to GND, active low
-#define KEY_ZERO   15  // to GND, active low
-#define LED_DATA   16  // via 74AHCT1G125 to the SK6812 chain: key "1" first, then key "0"
+#define OLED_I2C   i2c1
+#define OLED_SDA   26
+#define OLED_SCL   27
+#define KEY_ONE    22  // to GND, active low
+#define KEY_ZERO   21  // to GND, active low
+#define LED_DATA   28  // via 74AHCT1G125 to the SK6812 chain: key "1" first, then key "0"
 
 // ---------------------------------------------------------------------------
 // Keys
@@ -330,7 +330,7 @@ static void input_task(uint32_t now) {
 // ---------------------------------------------------------------------------
 
 // Both keys held while plugging in: restart as the RPI-RP2 drive, ready for a
-// new UF2, because the BOOTSEL button is out of reach once assembled.
+// new UF2, without needing the BOOTSEL button.
 static void check_flash_mode(void) {
     uint32_t start = to_ms_since_boot(get_absolute_time());
     while (!gpio_get(KEY_ONE) && !gpio_get(KEY_ZERO)) {

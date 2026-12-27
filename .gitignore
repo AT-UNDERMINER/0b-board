@@ -15,6 +15,12 @@ gerbers/
 *.gbr
 *.drl
 
+# 3D exports of the PCB (large; regenerate from KiCad)
+hardware/*.step
+
+# KiCad check reports
+*_drc_violations.json
+
 # OS clutter
 Thumbs.db
 .DS_Store
