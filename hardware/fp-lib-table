@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "0b-board")(type "KiCad")(uri "${KIPRJMOD}/0b-board.pretty")(options "")(descr "0b-board project footprints"))
+)

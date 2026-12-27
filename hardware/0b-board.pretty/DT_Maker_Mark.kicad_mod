@@ -1,0 +1,58 @@
+(footprint "DT_Maker_Mark"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "DT open hex maker's mark, silkscreen, 8.6 x 10.2 mm")
+	(tags "logo")
+	(property "Reference" "REF**"
+		(at 0 -6.2 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "7a4dc3b8-031d-46d2-ad28-90b1e99a7b2e")
+		(effects (font (size 1 1) (thickness 0.15)))
+	)
+	(property "Value" "DT_Maker_Mark"
+		(at 0 6.4 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e2cff958-1615-48fe-a6e6-205e2abde5b6")
+		(effects (font (size 1 1) (thickness 0.15)))
+	)
+	(attr board_only exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
+	(fp_poly
+		(pts
+			(xy 0.0000 -5.0800) (xy 4.0800 -2.7600) (xy 3.7200 -2.1360) (xy 0.0000 -4.3440) (xy -3.2000 -2.4240) (xy -3.2000 2.3440) (xy 0.0000 4.2640) (xy 3.2000 2.3440) (xy 3.2000 1.3200) (xy 3.9200 1.3200) (xy 3.9200 2.7600) (xy 0.0000 5.0800) (xy -3.9200 2.7600) (xy -3.9200 -2.8400)
+		)
+		(stroke (width 0) (type solid))
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "fa6ba351-7690-4d32-a103-6eacd857cb0f")
+	)
+	(fp_poly
+		(pts
+			(xy -2.4800 -1.8800) (xy -1.6800 -1.0800) (xy -1.6800 1.4000) (xy -1.1200 1.4000) (xy -0.5600 0.7600) (xy -0.5600 -0.4400) (xy -1.2000 -1.0800) (xy -1.6800 -1.0800) (xy -2.4800 -1.8800) (xy -0.8000 -1.8800) (xy 0.2400 -0.7600) (xy 0.2400 1.0800) (xy -0.8000 2.2000) (xy -2.4800 2.2000)
+		)
+		(stroke (width 0) (type solid))
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "56c2258c-be8b-462a-bafa-3f4b82c3cc77")
+	)
+	(fp_poly
+		(pts
+			(xy 0.8000 -1.3200) (xy 2.8800 -1.3200) (xy 2.8800 -0.5200) (xy 2.1600 -0.5200) (xy 2.1600 2.2800) (xy 1.4400 2.2800) (xy 1.4400 -0.5200) (xy 0.8000 -0.5200)
+		)
+		(stroke (width 0) (type solid))
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "64f0c542-51aa-41be-bd6d-85ca58b85c7a")
+	)
+	(fp_circle
+		(center 3.9000 -2.4480)
+		(end 4.6600 -2.4480)
+		(stroke (width 0) (type solid))
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "d320bf6f-cacd-4984-a26b-cc23e906d2ba")
+	)
+)
