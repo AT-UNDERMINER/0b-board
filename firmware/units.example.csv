@@ -7,6 +7,7 @@
 #   bit_colour:  LED colour when a bit is entered, RRGGBB (blank = 0080FF blue)
 #   sent_colour: LED colour when a key is sent, RRGGBB (blank = 00FF40 green)
 # Fields after owner are optional. Don't use commas inside a field.
+# Save as UTF-8. Accented Latin letters work; anything the OLED can't draw shows as ?.
 # id,owner,usb_name,bit_colour,sent_colour
 dev,Dev Board,
 purple,Dr Example,,8000FF,FF40C0

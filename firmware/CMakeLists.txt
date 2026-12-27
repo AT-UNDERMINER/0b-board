@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.18)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
@@ -41,28 +41,33 @@ message(STATUS "Building units from ${UNITS_FILE}")
 # One firmware image per board listed in units.csv: build/0b-board-<id>.uf2
 function(add_unit id owner usb_name bit_colour sent_colour)
     set(target 0b-board-${id})
-    add_executable(${target} main.c keymap.c usb_descriptors.c ssd1306.c font.c leds.c)
+    add_executable(${target} main.c input.c keymap.c usb_descriptors.c ssd1306.c font.c leds.c)
     pico_generate_pio_header(${target} ${CMAKE_CURRENT_LIST_DIR}/sk6812.pio)
 
     pico_set_program_name(${target} "0b-board")
-    pico_set_program_description(${target} "Binary keyboard for ${owner}")
+    pico_set_program_description(${target} "Binary keyboard, unit ${id}")
     pico_set_program_version(${target} "0.1")
 
-    target_compile_definitions(${target} PRIVATE
-            OWNER_NAME="${owner}"
-            USB_PRODUCT_NAME="${usb_name}")
+    # A header rather than -D flags, which mangle accented names on Windows
+    set(unit_dir ${CMAKE_CURRENT_BINARY_DIR}/units/${id})
+    foreach(name owner usb_name)
+        string(REPLACE "\\" "\\\\" ${name} "${${name}}")
+        string(REPLACE "\"" "\\\"" ${name} "${${name}}")
+    endforeach()
+    set(header "#define OWNER_NAME \"${owner}\"\n#define USB_PRODUCT_NAME \"${usb_name}\"\n")
     if(bit_colour)
-        target_compile_definitions(${target} PRIVATE LED_BIT_COLOUR=0x${bit_colour})
+        string(APPEND header "#define LED_BIT_COLOUR 0x${bit_colour}\n")
     endif()
     if(sent_colour)
-        target_compile_definitions(${target} PRIVATE LED_SENT_COLOUR=0x${sent_colour})
+        string(APPEND header "#define LED_SENT_COLOUR 0x${sent_colour}\n")
     endif()
+    file(CONFIGURE OUTPUT ${unit_dir}/unit.h CONTENT "${header}" @ONLY)
 
     # USB is used by the keyboard, so debug printf goes to UART0 (GP0)
     pico_enable_stdio_uart(${target} 1)
     pico_enable_stdio_usb(${target} 0)
 
-    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_LIST_DIR} ${unit_dir})
     target_link_libraries(${target}
             pico_stdlib
             pico_unique_id
@@ -77,7 +82,7 @@ endfunction()
 set(HEX6 "^([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])?$")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${UNITS_FILE})
-file(STRINGS ${UNITS_FILE} unit_lines)
+file(STRINGS ${UNITS_FILE} unit_lines ENCODING UTF-8)
 foreach(line IN LISTS unit_lines)
     string(STRIP "${line}" line)
     if(line STREQUAL "" OR line MATCHES "^#")
@@ -96,7 +101,11 @@ foreach(line IN LISTS unit_lines)
         message(FATAL_ERROR "${UNITS_FILE}: bad line '${line}'\n"
                 "Expected id,owner[,usb_name[,bit_colour[,sent_colour]]] with colours as RRGGBB")
     endif()
-    string(LENGTH "${owner}" owner_len)
+    # Count characters, not bytes: skip UTF-8 continuation bytes (80-BF)
+    string(HEX "${owner}" owner_bytes)
+    string(REGEX MATCHALL ".." owner_bytes "${owner_bytes}")
+    list(FILTER owner_bytes EXCLUDE REGEX "^[89ab]")
+    list(LENGTH owner_bytes owner_len)
     if(owner_len GREATER 21)
         message(FATAL_ERROR "${UNITS_FILE}: owner '${owner}' is ${owner_len} characters; "
                 "the OLED fits 21 (10 at the larger size)")

@@ -1,7 +1,8 @@
 // USB descriptors: a single boot-protocol keyboard.
-#include <string.h>
 #include "pico/unique_id.h"
 #include "tusb.h"
+#include "unit.h"  // generated per unit by CMakeLists.txt
+#include "utf8.h"
 
 #ifndef USB_PRODUCT_NAME
 #define USB_PRODUCT_NAME "0b-board"
@@ -75,9 +76,11 @@ const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
         default: return NULL;
     }
 
-    size_t n = strlen(str);
-    if (n > 32) n = 32;
-    for (size_t i = 0; i < n; i++) desc_str[1 + i] = (uint8_t)str[i];
+    size_t n = 0;
+    while (*str && n < 32) {
+        uint32_t c = utf8_next(&str);
+        desc_str[1 + n++] = c <= 0xFFFF ? (uint16_t)c : '?';
+    }
     desc_str[0] = (uint16_t)((TUSB_DESC_STRING << 8) | (2 * n + 2));
     return desc_str;
 }

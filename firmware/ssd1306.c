@@ -1,7 +1,9 @@
 #include "ssd1306.h"
 
 #include <string.h>
+#include "accents.h"
 #include "font.h"
+#include "utf8.h"
 
 #define I2C_TIMEOUT_US 50000  // the keyboard keeps working if the OLED is missing
 
@@ -49,6 +51,10 @@ void ssd1306_contrast(uint8_t level) {
     CMD(0x81, level);
 }
 
+void ssd1306_power(bool on) {
+    CMD(on ? 0xAF : 0xAE);  // the picture is kept while off
+}
+
 void ssd1306_clear(void) {
     memset(buf + 1, 0, sizeof buf - 1);
 }
@@ -59,22 +65,55 @@ static void set_pixel(int x, int y) {
 }
 
 int ssd1306_text_width(const char *s, int scale) {
-    int n = (int)strlen(s);
+    int n = 0;
+    while (*s) { utf8_next(&s); n++; }
     return n ? (n * (FONT_WIDTH + 1) - 1) * scale : 0;
 }
 
-void ssd1306_text(int x, int y, const char *s, int scale) {
-    for (; *s; s++, x += (FONT_WIDTH + 1) * scale) {
-        char c = *s;
-        if (c < FONT_FIRST || c > FONT_LAST) c = '?';
-        const uint8_t *glyph = font5x7[c - FONT_FIRST];
-        for (int col = 0; col < FONT_WIDTH; col++)
-            for (int row = 0; row < FONT_HEIGHT; row++)
-                if (glyph[col] >> row & 1)
-                    for (int dx = 0; dx < scale; dx++)
-                        for (int dy = 0; dy < scale; dy++)
-                            set_pixel(x + col * scale + dx, y + row * scale + dy);
+static void draw_columns(int x, int y, const uint8_t *columns, int scale) {
+    for (int col = 0; col < FONT_WIDTH; col++)
+        for (int row = 0; row < 8; row++)
+            if (columns[col] >> row & 1)
+                for (int dx = 0; dx < scale; dx++)
+                    for (int dy = 0; dy < scale; dy++)
+                        set_pixel(x + col * scale + dx, y + row * scale + dy);
+}
+
+static void draw_char(int x, int y, uint32_t c, int scale) {
+    for (size_t i = 0; i < sizeof special_letters / sizeof special_letters[0]; i++) {
+        if (special_letters[i].code == c) {
+            draw_columns(x, y, special_letters[i].column, scale);
+            return;
+        }
     }
+
+    const accent_t *accent = NULL;
+    for (size_t i = 0; i < sizeof accented / sizeof accented[0]; i++) {
+        if (accented[i].code == c) {
+            c = accented[i].base;
+            accent = &accents[accented[i].accent];
+            break;
+        }
+    }
+    if (c < FONT_FIRST || c > FONT_LAST) c = '?';
+
+    uint8_t glyph[FONT_WIDTH], used = 0;
+    memcpy(glyph, font5x7[c - FONT_FIRST], sizeof glyph);
+    for (int col = 0; col < FONT_WIDTH; col++) {
+        if (accent && !accent->below && c == 'i') glyph[col] &= ~0x03;  // the accent replaces the dot
+        used |= glyph[col];
+    }
+    draw_columns(x, y, glyph, scale);
+
+    if (accent) {
+        int top = 0;  // first row the letter uses; leave one empty row above it
+        while (top < FONT_HEIGHT && !(used >> top & 1)) top++;
+        draw_columns(x, y + (accent->below ? FONT_HEIGHT : top - 3) * scale, accent->column, scale);
+    }
+}
+
+void ssd1306_text(int x, int y, const char *s, int scale) {
+    for (; *s; x += (FONT_WIDTH + 1) * scale) draw_char(x, y, utf8_next(&s), scale);
 }
 
 void ssd1306_text_centered(int y, const char *s, int scale) {

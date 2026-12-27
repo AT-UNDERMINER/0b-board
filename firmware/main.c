@@ -2,15 +2,19 @@
 #include <string.h>
 #include "pico/stdlib.h"
 #include "hardware/i2c.h"
+#include "pico/bootrom.h"
 #include "tusb.h"
+#include "input.h"
 #include "keymap.h"
 #include "leds.h"
 #include "ssd1306.h"
+#include "unit.h"  // generated per unit by CMakeLists.txt
 
 // ---- Settings ----
 #define BYTE_TIMEOUT_MS  15000                  // idle time before a half-typed byte (and waiting modifiers) is cleared
 #define DIM_TIMEOUT_MS   (2 * BYTE_TIMEOUT_MS)  // idle time before the OLED dims
 #define CLEAR_HOLD_MS    1000                   // hold both keys this long to clear
+#define FLASH_HOLD_MS    1000                   // hold both keys this long at power-on for flashing mode
 #define DEBOUNCE_MS      10                     // a key must be stable this long to count
 #define BOOT_SCREEN_MS   3000                   // how long the boot screen shows (a key press skips it)
 #define BOOT_GREETING    "Thank you"            // shown above the owner's name at boot
@@ -131,9 +135,6 @@ static uint8_t bits;          // bits entered so far, newest in bit 0
 static uint8_t bit_count;
 static uint8_t waiting_mods;  // modifiers to apply to the next key
 static uint32_t last_activity;
-static bool chord;            // both keys went down: no bit on release
-static bool chord_cleared;
-static uint32_t chord_start;
 
 // ---------------------------------------------------------------------------
 // Display
@@ -142,6 +143,7 @@ static char status[24];     // bottom line: last key sent, "Cleared", ...
 static bool screen_dirty;   // redraw needed
 static bool booting = true; // boot screen showing
 static bool dimmed;
+static bool screen_off;     // off while the computer sleeps
 
 static void set_status(const char *s) {
     snprintf(status, sizeof status, "%s", s);
@@ -150,7 +152,7 @@ static void set_status(const char *s) {
 
 static void show_boot_screen(void) {
     ssd1306_clear();
-    ssd1306_text_centered(2, BOOT_GREETING, 1);
+    ssd1306_text_centered(0, BOOT_GREETING, 1);
     if (ssd1306_text_width(OWNER_NAME, 2) <= OLED_WIDTH)
         ssd1306_text_centered(14, OWNER_NAME, 2);
     else
@@ -181,6 +183,12 @@ static void draw_main_screen(void) {
     ssd1306_show();
 }
 
+static void set_screen_off(bool off) {
+    if (off == screen_off) return;
+    ssd1306_power(!off);
+    screen_off = off;
+}
+
 static void display_task(uint32_t now) {
     if (booting && now >= BOOT_SCREEN_MS) {
         booting = false;
@@ -195,6 +203,17 @@ static void display_task(uint32_t now) {
         ssd1306_contrast(OLED_DIM);
         dimmed = true;
     }
+
+    // Follow the computer in and out of sleep. A key press lights the screen
+    // while it sleeps (see wake), until the keys go idle again.
+    static bool was_asleep;
+    bool asleep = tud_suspended();
+    if (asleep != was_asleep) {
+        was_asleep = asleep;
+        set_screen_off(asleep);
+    } else if (asleep && dimmed) {
+        set_screen_off(true);
+    }
 }
 
 static void wake(void) {
@@ -207,6 +226,7 @@ static void wake(void) {
         ssd1306_contrast(OLED_BRIGHT);
         dimmed = false;
     }
+    set_screen_off(false);
 }
 
 // ---------------------------------------------------------------------------
@@ -290,27 +310,17 @@ static void add_bit(uint8_t bit) {
 static void input_task(uint32_t now) {
     int one = button_update(&key_one, now);
     int zero = button_update(&key_zero, now);
+    bool skipping_boot = booting && (one > 0 || zero > 0);
 
     if (one || zero) last_activity = now;
     if (one > 0 || zero > 0) wake();
 
-    if ((one > 0 || zero > 0) && key_one.down && key_zero.down) {
-        chord = true;
-        chord_start = now;
-    }
-    if (chord && !chord_cleared && key_one.down && key_zero.down && now - chord_start >= CLEAR_HOLD_MS) {
+    input_result_t in = input_update(zero, one, now, CLEAR_HOLD_MS);
+    if (skipping_boot) input_discard();  // that press only skips the boot screen
+    for (int i = 0; i < in.count; i++) add_bit(in.bits[i]);
+    if (in.clear) {
         clear_all("Cleared");
         leds_flash(LED_CLEAR_COLOUR, LED_CLEAR_COLOUR, SENT_FLASH_MS);
-        chord_cleared = true;
-    }
-
-    // A bit is entered on release, so pressing both keys never enters one
-    if (one < 0 || zero < 0) {
-        if (!chord) {
-            add_bit(one < 0 ? 1 : 0);
-        } else if (!key_one.down && !key_zero.down) {
-            chord = chord_cleared = false;
-        }
     }
 
     if ((bit_count || waiting_mods) && now - last_activity >= BYTE_TIMEOUT_MS)
@@ -319,9 +329,28 @@ static void input_task(uint32_t now) {
 
 // ---------------------------------------------------------------------------
 
+// Both keys held while plugging in: restart as the RPI-RP2 drive, ready for a
+// new UF2, because the BOOTSEL button is out of reach once assembled.
+static void check_flash_mode(void) {
+    uint32_t start = to_ms_since_boot(get_absolute_time());
+    while (!gpio_get(KEY_ONE) && !gpio_get(KEY_ZERO)) {
+        if (to_ms_since_boot(get_absolute_time()) - start >= FLASH_HOLD_MS) {
+            ssd1306_clear();
+            ssd1306_text_centered(8, "Flash mode", 2);
+            ssd1306_show();
+            leds_set(LED_CLEAR_COLOUR, LED_CLEAR_COLOUR);
+            sleep_ms(2);  // let the LED data go out
+            reset_usb_boot(0, 0);
+        }
+        sleep_ms(1);
+    }
+}
+
 int main(void) {
     stdio_init_all();
-    tusb_init();
+    button_init(&key_one);
+    button_init(&key_zero);
+    sleep_ms(50);  // the OLED powers up, and the key debounce capacitors charge
 
     i2c_init(OLED_I2C, 400 * 1000);
     gpio_set_function(OLED_SDA, GPIO_FUNC_I2C);
@@ -332,10 +361,9 @@ int main(void) {
     ssd1306_contrast(OLED_BRIGHT);
 
     leds_init(LED_DATA);
+    check_flash_mode();
     leds_set(LED_SENT_COLOUR, LED_SENT_COLOUR);  // lit during the boot screen
-
-    button_init(&key_one);
-    button_init(&key_zero);
+    tusb_init();
 
     show_boot_screen();
     printf("0b-board for %s\n", OWNER_NAME);
