@@ -18,6 +18,9 @@ gerbers/
 # 3D exports of the PCB (large; regenerate from KiCad)
 hardware/*.step
 
+# Engraving files (they contain the lecturers' names)
+enclosure/engraving/out/
+
 # KiCad check reports
 *_drc_violations.json
 

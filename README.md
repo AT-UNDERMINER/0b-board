@@ -77,7 +77,7 @@ The full schematic is in [docs/schematic.pdf](docs/schematic.pdf).
 
 ## Enclosure
 
-A sandwich build, held together at the four corner holes. The base plate and feet are still being designed.
+A sandwich build, held together at the four corner holes. The base plate is 82 × 67 mm, 1 mm bigger than the PCB on each side.
 
 ```
   [ keycaps ]
@@ -89,13 +89,17 @@ A sandwich build, held together at the four corner holes. The base plate and fee
   [ M3 × 10 mm button-head screws, up through the feet and plate ]
 ```
 
-The PCB is identical for every unit. Each base plate is laser-engraved for its lecturer, and carries a binary lookup table generated from [docs/keymap.csv](docs/keymap.csv).
+The PCB is identical for every unit. The underside of each base plate is laser-engraved with a thank you, the lecturer's name and a lookup table of every code. `^A` means Ctrl+A.
+
+![Preview of the engraved underside of the base plate](docs/base-plate.png)
+
+[make_engraving.py](enclosure/engraving/make_engraving.py) makes a DXF and a drawing for each lecturer from [docs/keymap.csv](docs/keymap.csv) and the firmware's `units.csv`. The output has names in it, so it's git-ignored.
 
 ## Personalisation
 
 Each unit is personalised without changing the PCB:
 
-- **Base plate engraving:** the lecturer's name, a thank-you line, and the same message in binary.
+- **Base plate engraving:** a thank you and the lecturer's name, around the lookup table.
 - **OLED boot screen:** "Thank you" and the lecturer's name for 3 seconds at power-on. Set per unit at build time (up to 21 characters; 10 or fewer show in large text). Accented Latin letters work.
 - **LED colour scheme:** the bit and sent colours can be set for each unit.
 
@@ -144,7 +148,7 @@ A board that already runs this firmware can be reflashed without the BOOTSEL but
 0b-board/
 ├── firmware/     # Pico SDK C project
 ├── hardware/     # KiCad 10 schematic + PCB, and the JLCPCB files in production/
-├── enclosure/    # (planned) Fusion model, base plate and feet files, engraving artwork
+├── enclosure/    # Engraving generator (Fusion model, base plate and feet files to come)
 ├── docs/         # Keymap, test checklist, schematic PDF and board images
 └── README.md
 ```
