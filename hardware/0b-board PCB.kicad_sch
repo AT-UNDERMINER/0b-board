@@ -6840,14 +6840,14 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 199.39 115.57 0)
+		(at 199.39 115.57 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "76fb7907-ac21-4f9f-ad29-956580463d2b")
 		(property "Reference" "R5"
@@ -6858,10 +6858,10 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
-		(property "Value" "4.7k DNP"
+		(property "Value" "4.7k"
 			(at 201.93 116.8399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6869,11 +6869,11 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 197.612 115.57 90)
+			(at 201.168 115.57 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9670,7 +9670,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "ee1dda5c-c9dd-4f6d-b8a1-eb788c0f3a8c")
 		(property "Reference" "R6"
@@ -9684,7 +9684,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7k DNP"
+		(property "Value" "4.7k"
 			(at 218.44 116.8399 0)
 			(show_name no)
 			(do_not_autoplace no)

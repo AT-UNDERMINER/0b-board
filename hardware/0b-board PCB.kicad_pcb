@@ -8449,7 +8449,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "4.7k DNP"
+		(property "Value" "4.7k"
 			(at 0 -1.43 0)
 			(layer "B.Fab")
 			(uuid "9c947583-e941-4f98-b475-8ce9d5688c9b")
@@ -8508,7 +8508,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 0.5225)
@@ -8569,7 +8569,7 @@
 			(size 0.8 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "+3V3")
+			(net "/SCL")
 			(pintype "passive")
 			(uuid "3077c8e5-24a7-48b4-861f-ab6c2af18353")
 		)
@@ -8578,7 +8578,7 @@
 			(size 0.8 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "/SCL")
+			(net "+3V3")
 			(pintype "passive")
 			(uuid "3dd805a4-6ba5-41e5-bd4c-77bf8df5030f")
 		)
@@ -9018,7 +9018,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "4.7k DNP"
+		(property "Value" "4.7k"
 			(at 0 -1.43 0)
 			(layer "B.Fab")
 			(uuid "ab27d08d-9dfc-4245-b135-588139a30197")
@@ -9077,7 +9077,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 0.5225)
