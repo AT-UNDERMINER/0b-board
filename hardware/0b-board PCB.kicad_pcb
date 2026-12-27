@@ -314,7 +314,7 @@
 			(uuid "be8152e0-c861-4c22-83e9-fb7812b79e68")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Display.3dshapes/ER_OLEDM0.91_1x-I2C.step"
+		(model "${KIPRJMOD}/3d/OLED_0.91_I2C.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4958,6 +4958,29 @@
 				(xyz 180 0 0)
 			)
 		)
+		(model "${KIPRJMOD}/3d/MX_switch_3pin.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 180 0 180)
+			)
+		)
+		(model "${KIPRJMOD}/3d/Keycap_1.step"
+			(opacity 0.5000)
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 180 0 180)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "B.Cu")
@@ -8126,6 +8149,29 @@
 			)
 			(rotate
 				(xyz 180 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/3d/MX_switch_3pin.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 180 0 180)
+			)
+		)
+		(model "${KIPRJMOD}/3d/Keycap_0.step"
+			(opacity 0.5000)
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 180 0 180)
 			)
 		)
 	)

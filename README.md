@@ -4,7 +4,7 @@ A two-key binary keyboard. Type one bit at a time on a **1** key and a **0** key
 
 Built as a thank-you gift for my university lecturers. I'm making 10 units, each one personalised for a lecturer.
 
-![3D render of the 0b-board PCB](docs/board-3d.png)
+![3D render of the assembled 0b-board](docs/board-3d.png)
 
 > **Status:** 🟡 v1.0 PCBs ordered (December 2026). The keys, screen and USB typing work on a breadboard. The LED data signal looks right on an oscilloscope, but no LEDs have been connected yet. The PCB itself hasn't been tested.
 
@@ -36,7 +36,7 @@ The full table is in [docs/keymap.md](docs/keymap.md). [docs/keymap.csv](docs/ke
 |---|---|
 | ![Top of the PCB](docs/board-top.png) | ![Bottom of the PCB](docs/board-bottom.png) |
 
-The Pico, screen and keys go on the top. Everything else is on the bottom. The renders don't show the screen (it sits in the U2 outline), the switches or the keycaps.
+The Pico, screen and keys go on the top. Everything else is on the bottom. The keycaps in the renders are simple placeholders. The 3D models are in [hardware/3d](hardware/3d).
 
 The full schematic is in [docs/schematic.pdf](docs/schematic.pdf).
 
