@@ -5608,7 +5608,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "3e8577c3-db89-4a97-8fed-05c3cd5ec892")
 		(property "Reference" "U2"

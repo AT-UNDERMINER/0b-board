@@ -1,0 +1,16 @@
+﻿Designator,Footprint,Quantity,Value,LCSC Part #
+"C1, C2, C3, C5",0603,4,100nF,C14663
+"C4, C6",0805,2,10uF,C15850
+"C7, C8",0603,2,1uF,C15849
+"LED1, LED2",LED_MX_6028R,2,MX_SK6812MINI-E,C5149201
+"R1, R3, R8",0603,3,10k,C25804
+"R2, R4",0603,2,4.7k,C23162
+R7,0603,1,330R,C23138
+TP1,TestPoint_Pad_D1.5mm,1,+5V,
+TP2,TestPoint_Pad_D1.5mm,1,+3V3,
+TP3,TestPoint_Pad_D1.5mm,1,GND,
+TP4,TestPoint_Pad_D1.5mm,1,KEY1,
+TP5,TestPoint_Pad_D1.5mm,1,KEY0,
+TP6,TestPoint_Pad_D1.5mm,1,LED_5V,
+TP7,TestPoint_Pad_D1.5mm,1,LED_END,
+U1,SOT-23-5,1,74AHCT1G125,C7484
