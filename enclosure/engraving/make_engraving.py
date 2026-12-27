@@ -34,7 +34,7 @@ from matplotlib.transforms import Affine2D
 PLATE_W, PLATE_H, PLATE_R = 82.0, 67.0, 4.0
 HOLE_INSET, HOLE_D, FOOT_D = 4.5, 3.4, 9.0
 MARGIN = 3.0            # keep engraving this far from the plate edge
-THANKS = "Thank you"
+THANKS = "Thank you for everything"
 TITLE_CAP = 3.3         # capital letter height of the two big lines
 TITLE_W = 58.0          # they shrink to fit this, to stay clear of the feet
 TABLE_X, TABLE_W = 3.6, 74.8
