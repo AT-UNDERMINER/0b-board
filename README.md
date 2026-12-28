@@ -4,7 +4,7 @@ A two-key binary keyboard. Type one bit at a time on a **1** key and a **0** key
 
 Built as a thank-you gift for my university lecturers. I'm making 10 units, each one personalised for a lecturer.
 
-![3D render of the assembled 0b-board](docs/board-3d.png)
+![3D render of the finished keyboard on its base plate](docs/keyboard.png)
 
 > **Status:** 🟡 v1.0 PCBs ordered (December 2026). The keys, screen and USB typing work on a breadboard. The LED data signal looks right on an oscilloscope, but no LEDs have been connected yet. The PCB itself hasn't been tested.
 
@@ -36,7 +36,9 @@ The full table is in [docs/keymap.md](docs/keymap.md). [docs/keymap.csv](docs/ke
 |---|---|
 | ![Top of the PCB](docs/board-top.png) | ![Bottom of the PCB](docs/board-bottom.png) |
 
-The Pico, screen and keys go on the top. Everything else is on the bottom. The keycaps in the renders are simple placeholders. The 3D models are in [hardware/3d](hardware/3d).
+The Pico, screen and keys go on the top. Everything else is on the bottom. ![3D render of the assembled PCB](docs/board-3d.png)
+
+The keycaps in the renders are simple placeholders. The 3D models are in [hardware/3d](hardware/3d).
 
 The full schematic is in [docs/schematic.pdf](docs/schematic.pdf).
 
@@ -77,7 +79,7 @@ The full schematic is in [docs/schematic.pdf](docs/schematic.pdf).
 
 ## Enclosure
 
-A sandwich build, held together at the four corner holes. The base plate is 82 × 67 mm, 1 mm bigger than the PCB on each side.
+A sandwich build, held together at the four corner holes. The base plate is 82 × 67 mm, 1 mm bigger than the PCB on each side, with 3.4 mm holes and 4 mm corners. The Fusion model and the STEP files are in [enclosure](enclosure).
 
 ```
   [ keycaps ]
@@ -148,7 +150,7 @@ A board that already runs this firmware can be reflashed without the BOOTSEL but
 0b-board/
 ├── firmware/     # Pico SDK C project
 ├── hardware/     # KiCad 10 schematic + PCB, and the JLCPCB files in production/
-├── enclosure/    # Engraving generator (Fusion model, base plate and feet files to come)
+├── enclosure/    # Fusion model, base plate and feet files, engraving generator
 ├── docs/         # Keymap, test checklist, schematic PDF and board images
 └── README.md
 ```
@@ -163,8 +165,9 @@ A board that already runs this firmware can be reflashed without the BOOTSEL but
 - [x] PCB layout
 - [x] Order the v1.0 boards (10)
 - [ ] Check the first board: footprints, LED alignment, keycap shine-through, OLED fit
-- [ ] TPU feet design
-- [ ] Base plate design, quotes for cutting, anodising and engraving
+- [ ] TPU feet: test print
+- [x] Base plate and engraving design
+- [ ] Base plate quotes and order
 - [ ] Assemble, flash and personalise 10 units
 - [ ] Gift them 🎁
 
