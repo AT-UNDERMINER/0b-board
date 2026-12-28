@@ -89,17 +89,17 @@ foreach(line IN LISTS unit_lines)
         continue()
     endif()
     string(REPLACE "," ";" fields "${line}")
-    list(APPEND fields "" "" "" "")  # optional fields may be left off
+    list(APPEND fields "" "" "" "" "")  # optional fields may be left off
     set(names id owner usb_name bit_colour sent_colour)
     foreach(i RANGE 4)
         list(GET names ${i} name)
         list(GET fields ${i} value)
         string(STRIP "${value}" ${name})
     endforeach()
-    if(NOT id MATCHES "^[A-Za-z0-9_-]+$" OR owner STREQUAL ""
+    if(NOT id MATCHES "^[A-Za-z0-9_-]+$"
             OR NOT bit_colour MATCHES "${HEX6}" OR NOT sent_colour MATCHES "${HEX6}")
         message(FATAL_ERROR "${UNITS_FILE}: bad line '${line}'\n"
-                "Expected id,owner[,usb_name[,bit_colour[,sent_colour]]] with colours as RRGGBB")
+                "Expected id[,owner[,usb_name[,bit_colour[,sent_colour]]]] with colours as RRGGBB")
     endif()
     # Count characters, not bytes: skip UTF-8 continuation bytes (80-BF)
     string(HEX "${owner}" owner_bytes)

@@ -2,12 +2,14 @@
 # the build and flash.ps1 use units.csv when it exists, otherwise this file.
 # One line per board. Each line builds build/0b-board-<id>.uf2.
 #   id:          short name used in the file name (letters, digits, - or _)
-#   owner:       name on the boot screen
+#   owner:       name on the boot screen, under "Thank you" (blank = just "0b-board")
 #   usb_name:    name the computer shows for the keyboard (blank = 0b-board)
 #   bit_colour:  LED colour when a bit is entered, RRGGBB (blank = 0080FF blue)
 #   sent_colour: LED colour when a key is sent, RRGGBB (blank = 00FF40 green)
-# Fields after owner are optional. Don't use commas inside a field.
+#   plate:       name engraved on the base plate, if different (blank = owner).
+#                "plain" = lookup table only, "none" = no plate. Not used by the firmware.
+# Fields after id are optional. Don't use commas inside a field.
 # Save as UTF-8. Accented Latin letters work; anything the OLED can't draw shows as ?.
-# id,owner,usb_name,bit_colour,sent_colour
-dev,Dev Board,
+# id,owner,usb_name,bit_colour,sent_colour,plate
+dev,Dev Board,,,,none
 purple,Dr Example,,8000FF,FF40C0

@@ -91,7 +91,7 @@ A sandwich build, held together at the four corner holes. The base plate is 82 Ã
   [ M3 Ã— 10 mm button-head screws, up through the feet and plate ]
 ```
 
-The PCB is identical for every unit. The underside of each base plate is laser-engraved with a thank you, the lecturer's name and a lookup table of every code. `^A` means Ctrl+A.
+The PCB is identical for every unit. The underside of each base plate is laser-engraved with a lookup table of every code. The lecturers' plates also have a thank you and their name. `^A` means Ctrl+A.
 
 ![Preview of the engraved underside of the base plate](docs/base-plate.png)
 
@@ -101,8 +101,8 @@ The PCB is identical for every unit. The underside of each base plate is laser-e
 
 Each unit is personalised without changing the PCB:
 
-- **Base plate engraving:** a thank you and the lecturer's name, around the lookup table.
-- **OLED boot screen:** "Thank you" and the lecturer's name for 3 seconds at power-on. Set per unit at build time (up to 21 characters; 10 or fewer show in large text). Accented Latin letters work.
+- **Base plate engraving:** a thank you and the lecturer's name, around the lookup table. Units that aren't for lecturers have the table only.
+- **OLED boot screen:** "Thank you" and the lecturer's name for 3 seconds at power-on. Set per unit at build time (up to 21 characters; 10 or fewer show in large text). Accented Latin letters work. A unit with no owner just shows "0b-board".
 - **LED colour scheme:** the bit and sent colours can be set for each unit.
 
 ## Firmware
@@ -122,7 +122,7 @@ Settings are `#define`s at the top of [firmware/main.c](firmware/main.c): timing
 
 ### Per-unit builds
 
-Each board is a line in a unit list: an id, the owner's name for the boot screen, and optionally the name the computer shows for the keyboard (default `0b-board`, set by `DEFAULT_USB_NAME` in `CMakeLists.txt`) and the two LED colours. See the comments in the example file.
+Each board is a line in a unit list: an id, optionally the owner's name for the boot screen, and optionally the name the computer shows for the keyboard (default `0b-board`, set by `DEFAULT_USB_NAME` in `CMakeLists.txt`) and the two LED colours. See the comments in the example file.
 
 The repo only has [firmware/units.example.csv](firmware/units.example.csv). Copy it to `firmware/units.csv` and put the real boards there. `units.csv` is git-ignored, so names never get committed; keep your own backup. Save it as UTF-8 if a name has accents. The build and the flash script use `units.csv` when it exists, otherwise the example. After creating or editing `units.csv`, re-run the CMake configure step. One build makes a UF2 for every line:
 

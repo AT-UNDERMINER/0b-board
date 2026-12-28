@@ -18,6 +18,7 @@
 #define DEBOUNCE_MS      10                     // a key must be stable this long to count
 #define BOOT_SCREEN_MS   3000                   // how long the boot screen shows (a key press skips it)
 #define BOOT_GREETING    "Thank you"            // shown above the owner's name at boot
+#define BOOT_TITLE       "0b-board"             // shown on its own if the unit has no owner
 
 #define OLED_ADDR        0x3C  // most 128x32 modules; some use 0x3D
 #define OLED_BRIGHT      0xCF  // contrast when active
@@ -37,7 +38,7 @@
 #define LED_CLEAR_COLOUR 0xFFA000  // cleared by holding both keys
 
 #ifndef OWNER_NAME
-#define OWNER_NAME "0b-board"  // set per unit in units.csv (see units.example.csv)
+#define OWNER_NAME ""  // set per unit in units.csv (see units.example.csv)
 #endif
 
 // ---- Pin map: keep in sync with README.md and the schematic ----
@@ -152,11 +153,15 @@ static void set_status(const char *s) {
 
 static void show_boot_screen(void) {
     ssd1306_clear();
-    ssd1306_text_centered(0, BOOT_GREETING, 1);
-    if (ssd1306_text_width(OWNER_NAME, 2) <= OLED_WIDTH)
-        ssd1306_text_centered(14, OWNER_NAME, 2);
-    else
-        ssd1306_text_centered(18, OWNER_NAME, 1);
+    if (OWNER_NAME[0] == '\0') {
+        ssd1306_text_centered(8, BOOT_TITLE, 2);
+    } else {
+        ssd1306_text_centered(0, BOOT_GREETING, 1);
+        if (ssd1306_text_width(OWNER_NAME, 2) <= OLED_WIDTH)
+            ssd1306_text_centered(14, OWNER_NAME, 2);
+        else
+            ssd1306_text_centered(18, OWNER_NAME, 1);
+    }
     ssd1306_show();
 }
 
@@ -366,7 +371,7 @@ int main(void) {
     tusb_init();
 
     show_boot_screen();
-    printf("0b-board for %s\n", OWNER_NAME);
+    printf("0b-board for %s\n", OWNER_NAME[0] ? OWNER_NAME : "anyone");
 
     while (true) {
         uint32_t now = to_ms_since_boot(get_absolute_time());

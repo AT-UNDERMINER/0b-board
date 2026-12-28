@@ -12,7 +12,9 @@ $units = Get-Content $list -Encoding UTF8 |
     Where-Object { $_.Trim() -and -not $_.TrimStart().StartsWith('#') } |
     ForEach-Object {
         $f = $_.Split(',')
-        [pscustomobject]@{ Id = $f[0].Trim(); Owner = $f[1].Trim() }
+        $owner = "$($f[1])".Trim()
+        if (-not $owner) { $owner = 'no name' }
+        [pscustomobject]@{ Id = $f[0].Trim(); Owner = $owner }
     }
 if ($Only) { $units = $units | Where-Object { $Only -contains $_.Id } }
 

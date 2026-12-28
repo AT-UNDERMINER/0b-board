@@ -21,6 +21,9 @@ hardware/*.step
 # Engraving files (they contain the lecturers' names)
 enclosure/engraving/out/
 
+# Files to take to suppliers for quotes
+enclosure/quotes/
+
 # KiCad check reports
 *_drc_violations.json
 

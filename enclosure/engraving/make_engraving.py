@@ -4,14 +4,21 @@
     python make_engraving.py            # every unit
     python make_engraving.py smith      # one unit
     python make_engraving.py --shared   # one design with no name, to add names later
+    python make_engraving.py --plain    # the table only: no thank you, no name
 
 Names come from firmware/units.csv (or units.example.csv if that doesn't exist)
 and the table from docs/keymap.csv, so the plate always matches the firmware.
+The plate column (6th) sets the name on the plate if it differs from the screen;
+"plain" gives the table only, and "none" skips the unit.
 For each unit it writes, in out/:
 
     engraving-<id>.dxf   1:1 in mm. Layer ENGRAVE: closed outlines, filled solid.
                          Layer REFERENCE: plate edge and holes, not engraved.
+                         Layer FILL_PREVIEW: the same shapes filled, to show the result.
+                         Layer NOTES: dimensions and notes for the shop, outside the plate.
     engraving-<id>.pdf   1:1 drawing with dimensions and notes for the shop.
+    engraving-<id>.eps   1:1 artwork for engravers who prefer EPS. Black: engrave.
+                         Red: plate edge and holes, not engraved.
     engraving-<id>.png   preview.
 
 Everything is drawn as seen when looking at the underside of the plate.
@@ -80,10 +87,10 @@ def bar(x0, y0, x1, y1):
     return MPath([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], closed=True)
 
 
-def artwork(owner, keys):
-    paths = [
-        text(THANKS, PLATE_W / 2, 60.2, TITLE_CAP, SANS, TITLE_W),
-    ]
+def artwork(owner, keys, thanks=True):
+    paths = []
+    if thanks:
+        paths.append(text(THANKS, PLATE_W / 2, 60.2, TITLE_CAP, SANS, TITLE_W))
     if owner:
         paths.append(text(owner, PLATE_W / 2, 6.3, TITLE_CAP, SANS, TITLE_W))
     cols = [h for h in range(16) if any(keys[h * 16 + i] for i in range(16))]
@@ -93,8 +100,8 @@ def artwork(owner, keys):
     x0, x1 = TABLE_X + SIDE_W, TABLE_X + TABLE_W
     y0 = TABLE_TOP - head
 
-    paths.append(text("first four bits", (x0 + x1) / 2, TABLE_TOP - 1.0, 1.15, SANS))
-    paths.append(text("last four bits", TABLE_X + 0.9, (y0 + TABLE_BOTTOM) / 2, 1.15, SANS, rotate=90))
+    paths.append(text("first four bits", (x0 + x1) / 2, TABLE_TOP - 1.0, 1.2, SANS))
+    paths.append(text("last four bits", TABLE_X + 0.9, (y0 + TABLE_BOTTOM) / 2, 1.2, SANS, rotate=90))
     for c, h in enumerate(cols):
         paths.append(text(f"{h:04b}", x0 + cw * (c + 0.5), TABLE_TOP - 3.9, 1.35, MONO))
     for low in range(16):
@@ -125,15 +132,31 @@ def loops(path):
             yield pts
 
 
+NOTES = [
+    "0b-board base plate, laser marking",
+    "Scale 1:1, dimensions in mm. Do not mark this text.",
+    "Mark ONE side only, after the surface finish.",
+    "Drawn as seen looking at the marked side.",
+    "Layer ENGRAVE: mark these shapes, filled solid.",
+    "Layer FILL_PREVIEW: shows how the filled result should look.",
+    "Layer REFERENCE: plate edge and holes, position only, do not mark.",
+    "Smallest text is 1.2 mm tall and must be clearly readable.",
+]
+
 HOLES = [(x, y) for x in (HOLE_INSET, PLATE_W - HOLE_INSET) for y in (HOLE_INSET, PLATE_H - HOLE_INSET)]
 
 
 def write_dxf(name, paths):
-    doc = ezdxf.new("R2000", units=ezdxf.units.MM)
+    doc = ezdxf.new("R2000", setup=True, units=ezdxf.units.MM)
     doc.layers.add("ENGRAVE", color=7)
     doc.layers.add("REFERENCE", color=1)
+    doc.layers.add("FILL_PREVIEW", color=8)
+    doc.layers.add("NOTES", color=5)
     m = doc.modelspace()
     for p in paths:
+        hatch = m.add_hatch(color=ezdxf.const.BYLAYER, dxfattribs={"layer": "FILL_PREVIEW", "hatch_style": 0})
+        for pts in loops(p):
+            hatch.paths.add_polyline_path(pts, is_closed=True, flags=ezdxf.const.BOUNDARY_PATH_EXTERNAL)
         for pts in loops(p):
             m.add_lwpolyline(pts, close=True, dxfattribs={"layer": "ENGRAVE"})
     w, h, r, k = PLATE_W, PLATE_H, PLATE_R, 0.41421356237      # k: 90 degree arc
@@ -142,6 +165,16 @@ def write_dxf(name, paths):
                      dxfattribs={"layer": "REFERENCE"})
     for c in HOLES:
         m.add_circle(c, HOLE_D / 2, dxfattribs={"layer": "REFERENCE"})
+    look = {"dimlfac": 1.0, "dimtxt": 2.0, "dimasz": 1.5, "dimexe": 1.0, "dimexo": 0.8, "dimgap": 0.6, "dimdec": 1, "dimzin": 8}
+    dims = [((0, -9), (0, 0), (w, 0), 0), ((-9, 0), (0, 0), (0, h), 90),
+            ((0, h + 5), (0, h), (HOLE_INSET, h - HOLE_INSET), 0),
+            ((w + 6, h), (w, h), (w - HOLE_INSET, h - HOLE_INSET), 90)]
+    for base, a, b, angle in dims:
+        m.add_linear_dim(base=base, p1=a, p2=b, angle=angle, override=look, dxfattribs={"layer": "NOTES"}).render()
+    for i, line in enumerate(NOTES):
+        m.add_text(line, height=2.2, dxfattribs={"layer": "NOTES"}).set_placement((w + 18, h - 4 - 4.6 * i))
+    m.add_text(f"4 holes {HOLE_D:g} dia, corners R{PLATE_R:g}", height=2.2,
+               dxfattribs={"layer": "NOTES"}).set_placement((w + 18, h - 4 - 4.6 * len(NOTES)))
     doc.saveas(OUT / f"{name}.dxf")
 
 
@@ -181,12 +214,22 @@ def write_pdf(name, paths):
     for y in (0, PLATE_H): ax.plot([-1, -9], [y, y], "k", lw=0.3)
     ax.text(PLATE_W + 10, PLATE_H, "\n".join([
         "0b-board base plate engraving", name, "",
-        "Scale 1:1, dimensions in mm.", "Material: 3 mm aluminium,", "matte black anodised.", "",
-        "Laser mark AFTER anodising.", "Mark the UNDERSIDE only.", "Drawn as seen from the underside.", "",
+        "Scale 1:1, dimensions in mm.", "Material: 3 mm black anodised", "aluminium or brushed stainless.", "",
+        "Mark one side only, after the", "surface finish.", "Drawn as seen from that side.", "",
         "DXF layer ENGRAVE: fill the closed", "outlines solid, so the result looks",
         "exactly like this drawing.", "DXF layer REFERENCE: plate edge and", "holes, for position only. Do not mark.", "",
         f"4 holes, {HOLE_D:g} dia, {HOLE_INSET:g} from both edges.", f"Plate corners R{PLATE_R:g}."]), fontsize=7.5, va="top", linespacing=1.45)
     fig.savefig(OUT / f"{name}.pdf"); plt.close(fig)
+
+
+def write_eps(name, paths):
+    fig = plt.figure(figsize=(PLATE_W / 25.4 + 0.2, PLATE_H / 25.4 + 0.2))
+    m = 2.54
+    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(-m, PLATE_W + m); ax.set_ylim(-m, PLATE_H + m); ax.axis("off")
+    draw(ax, paths, "black", "none", "red")
+    for c in HOLES:
+        ax.add_patch(Circle(c, HOLE_D / 2, fc="none", ec="red", lw=0.5))
+    fig.savefig(OUT / f"{name}.eps"); plt.close(fig)
 
 
 def main():
@@ -200,22 +243,26 @@ def main():
     rows = [line.split(",") for line in units.read_text(encoding="utf-8-sig").splitlines()
             if line.strip() and not line.startswith("#")]
     wanted = sys.argv[1:]
-    if wanted == ["--shared"]:
-        rows, wanted = [["shared", ""]], []
+    special = wanted in (["--shared"], ["--plain"])
+    if special:
+        rows, wanted = [[wanted[0][2:], ""]], []
     missing = set(wanted) - {r[0].strip() for r in rows}
     if missing:
         sys.exit(f"Not in {units.name}: {', '.join(sorted(missing))}")
     OUT.mkdir(exist_ok=True)
-    if rows != [["shared", ""]]:
+    if not special:
         print(f"Names from {units.name}")
     for r in rows:
         uid, owner = r[0].strip(), r[1].strip()
-        if wanted and uid not in wanted:
+        plate = r[5].strip() if len(r) > 5 else ""
+        if (wanted and uid not in wanted) or plate == "none":
             continue
+        plain = plate == "plain" or (special and uid == "plain")
+        owner = "" if plain else plate or owner
         name = f"engraving-{uid}"
-        paths = artwork(owner, keys)
-        write_dxf(name, paths); write_pdf(name, paths); write_png(name, paths)
-        print(f"  {name}: {owner or 'no name'}")
+        paths = artwork(owner, keys, thanks=not plain)
+        write_dxf(name, paths); write_pdf(name, paths); write_eps(name, paths); write_png(name, paths)
+        print(f"  {name}: {owner or ('table only' if plain else 'no name')}")
 
 
 if __name__ == "__main__":

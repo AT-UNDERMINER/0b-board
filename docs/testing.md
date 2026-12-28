@@ -25,7 +25,7 @@ Flash `firmware/build/0b-board-dev.uf2`: hold BOOTSEL, plug in, and copy it to t
 
 ## Power-on and display
 
-- [ ] "Thank you" and the name show for 3 seconds, the right way up
+- [ ] "Thank you" and the name (or just "0b-board" on a unit with no owner) show for 3 seconds, the right way up
 - [ ] The boot screen stays for the full 3 seconds with no key touched (no false press at power-on)
 - [ ] A key press skips the boot screen and enters no bit
 - [ ] OLED address is `0x3C` (blank screen: try `0x3D` in `OLED_ADDR`)
