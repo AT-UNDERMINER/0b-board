@@ -2,7 +2,7 @@
 
 A two-key binary keyboard. Type one bit at a time on a **1** key and a **0** key. After the eighth bit, the matching ASCII character is sent to the computer as a normal USB keypress.
 
-Built as a thank-you gift for my university lecturers. I'm making 10 units, each one personalised for a lecturer.
+Built as a thank-you gift for my university lecturers. I'm making 10 units: six personalised for lecturers and four plain ones for friends.
 
 ![3D render of the finished keyboard on its base plate](docs/keyboard.png)
 
